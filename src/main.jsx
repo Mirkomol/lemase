@@ -1,0 +1,894 @@
+import React, { useEffect, useState, useRef, lazy, Suspense } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  Bookmark,
+  LayoutGrid,
+  GraduationCap,
+  Search,
+  SlidersHorizontal,
+  X,
+  Clock3,
+  Layers,
+  ArrowRight,
+  Box,
+  ChevronDown,
+  Check,
+  ChevronLeft,
+  Move3d,
+  Flame,
+  ArrowLeft,
+  ListChecks,
+  TriangleAlert,
+  Copy,
+  CodeXml,
+  CircuitBoard,
+  Package,
+  CheckCircle2,
+  RotateCcw,
+  Cpu,
+  Compass,
+  Download,
+} from "lucide-react";
+import { projects, duration, levels, boards, partNames } from "./projects";
+import { lessons } from "./lessons";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/manrope";
+import { Wiring, color as wireColor } from "./Wiring";
+import "./style.css";
+const Viewer = lazy(() => import("./Viewer"));
+const pages = [
+  ["home", "Loyihalar", LayoutGrid],
+  ["learn", "Darslarim", GraduationCap],
+  ["saved", "Saqlanganlar", Bookmark],
+];
+const tabs = [
+  ["Qadamlar", ListChecks],
+  ["Detallar", Package],
+  ["Sxema", CircuitBoard],
+  ["Kod", CodeXml],
+];
+function usePersistentState(key, initial) {
+  const [v, set] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(key)) ?? initial;
+    } catch {
+      return initial;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(v));
+    } catch {}
+  }, [key, v]);
+  return [v, set];
+}
+const model = (p) => "./models/" + p.id + ".webp";
+const count = (p) => lessons[p.id].steps.length;
+function Meta({ p }) {
+  return (
+    <div className="meta">
+      <span>
+        <Clock3 />
+        {duration(p.time)}
+      </span>
+      <b />
+      <span>
+        <Layers />
+        {count(p)} qadam
+      </span>
+    </div>
+  );
+}
+function Level({ p }) {
+  return (
+    <span className={"level l" + p.level}>
+      <i>
+        <em />
+        <em />
+        <em />
+      </i>
+      {levels[p.level]}
+    </span>
+  );
+}
+function Save({ p, store }) {
+  const saved = store.saved.includes(p.id);
+  return (
+    <button
+      className={"save icon " + (saved ? "chosen" : "")}
+      title={saved ? "Saqlanganlardan olib tashlash" : "Saqlash"}
+      aria-pressed={saved}
+      onClick={() => store.toggle(p.id)}
+    >
+      <Bookmark fill={saved ? "currentColor" : "none"} />
+    </button>
+  );
+}
+function ChipIcon({ board }) {
+  if (board.startsWith("Arduino"))
+    return (
+      <svg viewBox="0 0 32 22" className="arduino" fill="none" stroke="#009ba4">
+        <path
+          d="M16 11C12-1 1 2 1.5 11S13 22 16 11C21-1 31 2 30.5 11S20 22 16 11Z"
+          strokeWidth="3.2"
+        />
+        <path d="M6 11h5m10 0h5m-2.5-2.5v5" strokeWidth="2" />
+      </svg>
+    );
+  if (board === "ESP32") return <Cpu size={17} />;
+  return (
+    <svg viewBox="0 0 22 25" fill="#db1555" stroke="#222136" strokeWidth="1.3">
+      <path fill="#65c947" d="M11 7Q3 9 2 1Q10 0 11 7Q13 0 20 1Q19 9 11 7Z" />
+      {[
+        [8, 10],
+        [14, 10],
+        [5.5, 14],
+        [16.5, 14],
+        [8, 18],
+        [14, 18],
+        [11, 21],
+        [11, 14],
+      ].map(([x, y]) => (
+        <circle key={x + ":" + y} cx={x} cy={y} r="3.4" />
+      ))}
+    </svg>
+  );
+}
+function Header({ page, q, search, go, progress }) {
+  const input = useRef(),
+    [menu, setMenu] = useState(false);
+  useEffect(() => {
+    function on(e) {
+      if (e.key === "Escape") {
+        setMenu(false);
+        input.current?.blur();
+      }
+      if (
+        !document.querySelector("dialog[open]") &&
+        e.key === "/" &&
+        e.target.tagName !== "INPUT"
+      ) {
+        e.preventDefault();
+        input.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, []);
+  const done = Object.values(progress).filter((x) => x.done).length;
+  return (
+    <header>
+      <div className="wrap top">
+        <a href="#home" onClick={() => go("home")} className="brand">
+          <img src="./logo.svg" alt="" />
+          Lemase
+        </a>
+        <nav>
+          {pages.map(([key, label, I]) => (
+            <a
+              key={key}
+              href={"#" + key}
+              className={page === key ? "active" : ""}
+              onClick={() => go(key)}
+            >
+              <I />
+              {label}
+            </a>
+          ))}
+        </nav>
+        <label className="search">
+          <Search />
+          <input
+            ref={input}
+            type="search"
+            placeholder="Loyiha qidirish..."
+            value={q}
+            onChange={(e) => search(e.target.value)}
+          />
+          {!q && <kbd>/</kbd>}
+        </label>
+        <div className="profile">
+          <button
+            className="avatar"
+            title="Mening natijalarim"
+            aria-expanded={menu}
+            onClick={() => setMenu(!menu)}
+          >
+            <img src="./models/bot.webp" alt="" />
+          </button>
+          {menu && (
+            <>
+              <div className="catch" onClick={() => setMenu(false)} />
+              <div className="popup user">
+                <strong>Mening natijalarim</strong>
+                <p>{Object.keys(progress).length} ta boshlangan loyiha</p>
+                <p>{done} ta tugallangan dars</p>
+                <button
+                  className="primary"
+                  onClick={() => {
+                    go("learn");
+                    setMenu(false);
+                  }}
+                >
+                  Darslarim <ArrowRight />
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
+function Hero({ store, index, setIndex }) {
+  const p = projects[[5, 1, 0][index]];
+  return (
+    <section className={"hero hero-" + index}>
+      <div className="art">
+        <div className="rings">
+          <div />
+          <div />
+          <div />
+        </div>
+        <i />
+        <i />
+        <i />
+        <i />
+      </div>
+      <div className="hero-info" key={p.id}>
+        <span className="feature">
+          <Flame size={15} fill="currentColor" />
+          Hafta loyihasi
+        </span>
+        <h1>{p.title}</h1>
+        <p>{p.desc}</p>
+        <div className="actions">
+          <button className="primary" onClick={() => store.open(p)}>
+            {store.progress[p.id] ? "Davom ettirish" : "Loyihani boshlash"}
+            <ArrowRight />
+          </button>
+          <Save p={p} store={store} />
+        </div>
+      </div>
+      <button
+        className="showcase"
+        title="3D modelni ochish"
+        onClick={() => store.view(p)}
+      >
+        <img key={p.id} src={model(p)} alt={p.title} />
+      </button>
+      <button className="see3d" onClick={() => store.view(p)}>
+        <Box />
+        3D ko‘rish
+      </button>
+      <div className="dots">
+        {[0, 1, 2].map((i) => (
+          <button
+            key={i}
+            title={projects[[5, 1, 0][i]].title}
+            aria-pressed={index === i}
+            onClick={() => setIndex(i)}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+function Filters({ filter, update, close }) {
+  const [draft, set] = useState(filter);
+  return (
+    <>
+      <div className="catch" onClick={close} />
+      <div className="popup filter">
+        <div className="row">
+          <strong>Filtrlar</strong>
+          <button className="plain" onClick={close} aria-label="Yopish">
+            <X />
+          </button>
+        </div>
+        {[
+          [levels, "level", "Murakkablik"],
+          [
+            ["1 soatgacha", "1–2 soat", "2 soatdan ortiq"],
+            "time",
+            "Davomiyligi",
+          ],
+        ].map(([options, key, label]) => (
+          <fieldset key={key}>
+            <legend>{label}</legend>
+            {options.map((v, i) => (
+              <label key={v}>
+                <input
+                  type="checkbox"
+                  checked={draft[key].includes(i)}
+                  onChange={() =>
+                    set({ ...draft, [key]: toggled(draft[key], i) })
+                  }
+                />
+                {v}
+              </label>
+            ))}
+          </fieldset>
+        ))}
+        <div className="row">
+          <button className="plain" onClick={() => set(empty)}>
+            Tozalash
+          </button>
+          <button className="primary" onClick={() => update(draft)}>
+            Qo‘llash
+          </button>
+        </div>
+      </div>
+    </>
+  );
+}
+const toggled = (list, i) =>
+  list.includes(i) ? list.filter((x) => x !== i) : [...list, i];
+const empty = { level: [], time: [] };
+function Catalog({
+  store,
+  page,
+  board,
+  setBoard,
+  q,
+  filter,
+  setFilter,
+  reset,
+  index,
+  setIndex,
+}) {
+  const [filters, show] = useState(false);
+  useEffect(() => {
+    const f = (e) => {
+      if (e.key === "Escape") show(false);
+    };
+    window.addEventListener("keydown", f);
+    return () => window.removeEventListener("keydown", f);
+  }, []);
+  const home = page === "home";
+  const normalize = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const data = projects.filter(
+    (p) =>
+      (home ||
+        (page === "learn"
+          ? store.progress[p.id]
+          : store.saved.includes(p.id))) &&
+      (!board || p.board === board) &&
+      (!filter.level.length || filter.level.includes(p.level)) &&
+      (!filter.time.length ||
+        filter.time.includes(p.time <= 60 ? 0 : p.time <= 120 ? 1 : 2)) &&
+      normalize(
+        p.title +
+          p.board +
+          p.desc +
+          lessons[p.id].parts.map((d) => d[1]).join(" "),
+      ).includes(normalize(q)),
+  );
+  const n = filter.level.length + filter.time.length;
+  return (
+    <>
+      {home && !q && <Hero {...{ store, index, setIndex }} />}
+      <section className="catalog">
+        <div className="row titlebar">
+          <h2>
+            {q
+              ? "Qidiruv natijalari"
+              : home
+                ? "Barcha loyihalar"
+                : page === "learn"
+                  ? "Darslarim"
+                  : "Saqlanganlar"}
+          </h2>
+          <div className="filter-wrap">
+            <button
+              className={"filter-btn " + (n ? "selected" : "")}
+              onClick={() => show(true)}
+            >
+              <SlidersHorizontal />
+              Filtrlar{n ? " · " + n : ""}
+            </button>
+            {filters && (
+              <Filters
+                filter={filter}
+                update={(v) => {
+                  setFilter(v);
+                  show(false);
+                }}
+                close={() => show(false)}
+              />
+            )}
+          </div>
+          <div className="chips">
+            {["", ...boards].map((b) => (
+              <button
+                key={b}
+                className={board === b ? "selected" : ""}
+                onClick={() => setBoard(b)}
+              >
+                {b ? <ChipIcon board={b} /> : null}
+                {b || "Barchasi"}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="grid">
+          {data.map((p) => {
+            const pr = store.progress[p.id];
+            return (
+              <article className="card" key={p.id}>
+                <div className="thumb" style={{ background: p.color }}>
+                  <Level p={p} />
+                  <Save p={p} store={store} />
+                  <img src={model(p)} alt="" className={p.id} />
+                </div>
+                <div className="card-info">
+                  <div className="chipline">
+                    <ChipIcon board={p.board} />
+                    {p.board}
+                  </div>
+                  <h3>
+                    <button onClick={() => store.open(p)}>{p.title}</button>
+                  </h3>
+                  {pr ? (
+                    <div className="pr">
+                      <div className="row">
+                        {pr.done ? "Tugallandi" : "Davom ettirish"}
+                        <span>
+                          {pr.done ? count(p) : pr.index} / {count(p)}
+                        </span>
+                      </div>
+                      <progress
+                        value={pr.done ? count(p) : pr.index}
+                        max={count(p)}
+                      />
+                    </div>
+                  ) : (
+                    <Meta p={p} />
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+        {!data.length && (
+          <div className="blank">
+            <Compass />
+            <h3>
+              {board || q || n
+                ? "Mos loyiha topilmadi"
+                : page === "saved"
+                  ? "Hali loyiha saqlanmadi"
+                  : "Hali dars boshlanmadi"}
+            </h3>
+            <button className="primary" onClick={reset}>
+              Barcha loyihalar
+              <ArrowRight />
+            </button>
+          </div>
+        )}
+      </section>
+    </>
+  );
+}
+function Scene({ p, focus, pick, full }) {
+  return (
+    <Suspense
+      fallback={<img className="poster" src={model(p)} alt={p.title} />}
+    >
+      <Viewer {...{ p, focus, pick, full }} />
+    </Suspense>
+  );
+}
+function Modal({ p, close, start, focus, pick }) {
+  const d = useRef();
+  useEffect(() => {
+    const dialog = d.current;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  return (
+    <dialog
+      ref={d}
+      onCancel={close}
+      onClick={(e) => {
+        if (e.target === d.current) close();
+      }}
+    >
+      <div className="row">
+        <h2>{p.title}</h2>
+        <button className="icon" onClick={close} aria-label="Yopish">
+          <X />
+        </button>
+      </div>
+      <div className="bigview">
+        <Scene {...{ p, focus, pick }} full />
+      </div>
+      <div className="row">
+        <span className="hint">
+          <Move3d />
+          Aylantirish uchun suring
+        </span>
+        <button className="primary" onClick={start}>
+          {location.hash.includes("/") ? "Darsga qaytish" : "Loyihani boshlash"}{" "}
+          <ArrowRight />
+        </button>
+      </div>
+    </dialog>
+  );
+}
+function Circuit({ lesson, sel, choose }) {
+  return (
+    <>
+      <h3>Elektr ulanishlari</h3>
+      <p>
+        Sim vazifasini ko‘rish uchun qatorni tanlang. Juft pinlar yozilgan
+        tartibda ulanadi.
+      </p>
+      <div className="wires">
+        {lesson.wires.map(([a, b], i) => {
+          const color = wireColor(a, i);
+          return (
+            <button
+              className={sel === i ? "wire active" : "wire"}
+              key={i}
+              onClick={() => {
+                choose(i);
+                document
+                  .querySelector(".notice")
+                  .scrollIntoView({ block: "nearest" });
+              }}
+            >
+              <span>{a}</span>
+              <svg
+                viewBox="0 0 80 24"
+                preserveAspectRatio="none"
+                style={{ color }}
+              >
+                <path d="M4 12H76" stroke="currentColor" strokeWidth="3" />
+                <circle cx="5" cy="12" r="5" />
+                <circle cx="75" cy="12" r="5" />
+              </svg>
+              <span>{b}</span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="tip">{lesson.wires[sel][2]}</p>
+    </>
+  );
+}
+function Code({ p, lesson }) {
+  const [copied, set] = useState("Nusxalash");
+  return (
+    <>
+      <h3>{p.id === "tank" ? "Python" : "Arduino IDE"}</h3>
+      <p>{lesson.setup}</p>
+      <div className="codebar">
+        <a
+          href={
+            "data:text/plain;charset=utf-8," + encodeURIComponent(lesson.code)
+          }
+          download={p.id + (p.id === "tank" ? ".py" : ".ino")}
+        >
+          <Download /> Yuklash
+        </a>
+        <button
+          className="plain"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(lesson.code);
+              set("Nusxalandi");
+            } catch {
+              set("Kodni qo‘lda belgilang");
+            }
+          }}
+        >
+          <Copy />
+          {copied}
+        </button>
+      </div>
+      <pre>
+        <code>{lesson.code}</code>
+      </pre>
+    </>
+  );
+}
+function Lesson({ store, p, back, saveProgress }) {
+  const [sel, choose] = useState(0);
+  const [tab, setTab] = useState(0),
+    [focus, pick] = useState(""),
+    [list, toggle] = useState(false);
+  const lesson = lessons[p.id],
+    { steps, parts } = lesson;
+  const { index: i, done } = store.progress[p.id] || { index: 0, done: false };
+  const [key, title, body, check] = steps[i],
+    last = i === steps.length - 1;
+  const next = (index, done = false) => {
+    saveProgress(p.id, { index, done });
+    pick(done ? "" : steps[index][0]);
+    toggle(false);
+    setTab(0);
+    window.scrollTo(0, 0);
+  };
+  return (
+    <section className="lesson">
+      <button onClick={back} className="plain">
+        <ArrowLeft />
+        Orqaga
+      </button>
+      <div className="row">
+        <h1>{p.title}</h1>
+        <Save store={store} p={p} />
+      </div>
+      <div className="studio">
+        <div className="visual">
+          {tab === 2 ? (
+            <Wiring {...{ p, sel, choose, lesson }} />
+          ) : (
+            <>
+              <div className="viewport">
+                <Scene p={p} focus={focus} pick={pick} />
+              </div>
+              <div className="parts-menu">
+                {[
+                  ["", "Hammasi"],
+                  ...parts.filter(
+                    (a, i) => parts.findIndex((x) => x[0] === a[0]) === i,
+                  ),
+                ].map(([k, label]) => (
+                  <button
+                    key={k}
+                    className={k === focus ? "selected" : ""}
+                    onClick={() => pick(k)}
+                  >
+                    {p.id === "bot" && k === "sensor"
+                      ? "Yuz paneli"
+                      : k
+                        ? partNames[k]
+                        : label}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+        <div className="panel">
+          <div className="tabs">
+            {tabs.map(([t, I], j) => (
+              <button
+                key={t}
+                className={j === tab ? "active" : ""}
+                onClick={() => {
+                  setTab(j);
+                  toggle(false);
+                  if (j === 2 && matchMedia("(max-width:890px)").matches)
+                    requestAnimationFrame(() =>
+                      document
+                        .querySelector(".diagram")
+                        ?.scrollIntoView({ block: "start" }),
+                    );
+                }}
+              >
+                <I />
+                {t}
+              </button>
+            ))}
+          </div>
+          <div className="content">
+            {tab === 0 &&
+              (done ? (
+                <div className="blank">
+                  <CheckCircle2 />
+                  <h3>Dars tugallandi!</h3>
+                  <p>{p.title} loyihasining barcha bosqichlaridan o‘tdingiz.</p>
+                  <button className="primary" onClick={back}>
+                    Loyihalarga qaytish
+                  </button>
+                  <button className="plain" onClick={() => next(0)}>
+                    <RotateCcw />
+                    Qayta boshlash
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <button
+                    className="plain step-select"
+                    onClick={() => toggle(!list)}
+                  >
+                    {i + 1} / {steps.length} qadam <ChevronDown />
+                  </button>
+                  <progress value={i + 1} max={steps.length} />
+                  {list ? (
+                    <div className="steplist">
+                      {steps.map(([_, t], j) => (
+                        <button
+                          className={j === i ? "active" : ""}
+                          key={j}
+                          onClick={() => next(j)}
+                        >
+                          {j + 1}. {t}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <>
+                      <h3>{title}</h3>
+                      <p>{body}</p>
+                      {key && (
+                        <button
+                          className="plain highlight"
+                          onClick={() => {
+                            pick(focus === key ? "" : key);
+                            document
+                              .querySelector(".visual")
+                              .scrollIntoView({ block: "nearest" });
+                          }}
+                        >
+                          <Box />
+                          {focus === key
+                            ? "To‘liq modelni ko‘rish"
+                            : "Detalni 3D da ko‘rish"}
+                        </button>
+                      )}
+                      <div className="check">
+                        <CheckCircle2 />
+                        <div>
+                          <strong>Tekshiring</strong>
+                          <p>{check}</p>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                  <div className="row step-buttons">
+                    <button
+                      className="icon"
+                      disabled={!i}
+                      title="Oldingi qadam"
+                      onClick={() => next(i - 1)}
+                    >
+                      <ChevronLeft />
+                    </button>
+                    <button
+                      className="primary"
+                      onClick={() => next(last ? i : i + 1, last)}
+                    >
+                      {last ? "Darsni tugatish" : "Keyingi qadam"}
+                      {last ? <Check /> : <ArrowRight />}
+                    </button>
+                  </div>
+                </>
+              ))}
+            {tab === 1 && (
+              <>
+                <h3>Kerakli detallar</h3>
+                <p>Qismni modelda ko‘rish uchun nomini tanlang.</p>
+                {parts.map(([k, n, num]) => (
+                  <button
+                    className={"part " + (focus === k ? "active" : "")}
+                    key={n}
+                    onClick={() => {
+                      pick(k === focus ? "" : k);
+                      document
+                        .querySelector(".visual")
+                        .scrollIntoView({ block: "nearest" });
+                    }}
+                  >
+                    <Box />
+                    <span>{n}</span>
+                    <b>{num} dona</b>
+                  </button>
+                ))}
+                <p>
+                  Shuningdek, ulash simlari, mos mahkamlagichlar, USB kabel,
+                  otvyortka va multimetr tayyorlang.
+                </p>
+              </>
+            )}
+            {tab === 2 && <Circuit {...{ lesson, sel, choose }} />}
+            {tab === 3 && <Code p={p} lesson={lesson} />}
+          </div>
+        </div>
+      </div>
+      <div className="safety">
+        <TriangleAlert />
+        {lesson.safety}
+      </div>
+    </section>
+  );
+}
+function App() {
+  const [route, routeTo] = useState(location.hash.slice(1) || "home"),
+    [saved, setSaved] = usePersistentState("lemase:saved", []),
+    [progress, setProgress] = usePersistentState("lemase:progress", {}),
+    [board, setBoard] = useState(""),
+    [filter, setFilter] = useState(empty),
+    [q, setQ] = useState(""),
+    [index, setIndex] = useState(0),
+    [modal, view] = useState(null),
+    [highlight, pick] = useState("");
+  const [path, id] = route.split("/"),
+    page = pages.some((x) => x[0] === path) ? path : "home",
+    p = projects.find((x) => x.id === id);
+  useEffect(() => {
+    function change() {
+      routeTo(location.hash.slice(1) || "home");
+      view(null);
+      window.scrollTo(0, 0);
+    }
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
+  const saveProgress = (id, val) => setProgress((pr) => ({ ...pr, [id]: val }));
+  useEffect(() => {
+    document.title =
+      (p?.title || pages.find((x) => x[0] === page)[1]) + " · Lemase";
+    if (p && !progress[p.id]) saveProgress(p.id, { index: 0, done: false });
+  }, [route]);
+  const go = (to) => {
+    setFilter(empty);
+    setBoard("");
+    setQ("");
+    location.hash = to;
+  };
+  const store = {
+    saved,
+    progress,
+    toggle: (id) => setSaved(toggled(saved, id)),
+    open: (p) => {
+      setQ("");
+      location.hash = page + "/" + p.id;
+    },
+    view: (p) => {
+      pick("");
+      view(p);
+    },
+  };
+  return (
+    <>
+      <Header
+        {...{ page, go, q, progress }}
+        search={(v) => {
+          if (p) location.hash = page;
+          setQ(v);
+        }}
+      />
+      <main className="wrap">
+        {p ? (
+          <Lesson
+            key={p.id}
+            {...{ p, store, saveProgress }}
+            back={() => (location.hash = page)}
+          />
+        ) : (
+          <Catalog
+            {...{
+              store,
+              page,
+              q,
+              board,
+              setBoard,
+              filter,
+              setFilter,
+              index,
+              setIndex,
+            }}
+            reset={() => go("home")}
+          />
+        )}
+      </main>
+      {modal && (
+        <Modal
+          p={modal}
+          close={() => view(null)}
+          start={() => {
+            if (!p) store.open(modal);
+            view(null);
+          }}
+          focus={highlight}
+          pick={pick}
+        />
+      )}
+    </>
+  );
+}
+createRoot(document.getElementById("root")).render(<App />);
