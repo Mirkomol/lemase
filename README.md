@@ -13,7 +13,19 @@ npm run dev
 
 `npm run build` statik saytni `dist/` ichiga yig‘adi. `npm run preview` shu nusxani lokal serverda ochadi. Ilova hash manzillardan foydalanadi, masalan `/#home/car`. Kirish hisobi, tashqi API yoki maxfiy kalit talab qilinmaydi. Saqlangan loyihalar va natijalar faqat joriy brauzerning localStorage xotirasida turadi.
 
-## Darslar
+## Kirish darslari
+
+`/#intro` sahifasidagi uchta darsda platani tanish, tayyorlash, kod yozish va natijani tekshirish bosqichlari bor. Fotosuratdagi raqamlarni bosib qismlarning vazifasini o‘qing. Virtual mashqlar brauzerda ishlaydi. Haqiqiy platada sinash uchun kodni yuklab olib, darsdagi ko‘rsatmalarni bajaring.
+
+| Dars | Mashq | Wikimedia Commons fotosurati | Litsenziya |
+|---|---|---|---|
+| `/#intro/arduino` | Uno R3 ichki LED chirog‘i | [Arduino Uno dllu.jpg — Dllu](https://commons.wikimedia.org/wiki/File:Arduino_Uno_dllu.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `/#intro/raspberry` | Pi 4 Model B protsessorining harorati | [Raspberry Pi 4 B.png — Batocera Team](https://commons.wikimedia.org/wiki/File:Raspberry_Pi_4_B.png) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `/#intro/esp32` | Klassik ESP32 DevKit BOOT tugmasi hisoblagichi | [ESP32 Espressif ESP-WROOM-32 Dev Board.jpg — Ubahnverleih](https://commons.wikimedia.org/wiki/File:ESP32_Espressif_ESP-WROOM-32_Dev_Board.jpg) | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+
+Fotosuratlar `public/boards` ichida saqlanadi. Raqamli belgilar va fon ranglari sahifada alohida qatlam sifatida qo‘shiladi.
+
+## 3D loyiha darslari
 
 - Aqlli robot mashina, robot qo‘l va gusenitsali tank
 - Mini robot va FPV mini dron
@@ -44,7 +56,7 @@ Boshqa model nomlari — car, arm, bot, tank, radar, weather, light.
 
 ### Tekshiruv
 
-Lokal server ishlab turganda Python Playwright va Chromium o‘rnatilgan muhitda `python tools/check.py` buyrug‘ini bajaring. Server manzilini `LEMASE_URL` orqali o‘zgartirish mumkin.
+Lokal server ishlab turganda Python Playwright va Chromium o‘rnatilgan muhitda `python tools/check.py` buyrug‘ini bajaring. Kirish darslarini `python tools/check_intro.py` bilan tekshiring. Server manzilini `LEMASE_URL` orqali o‘zgartirish mumkin.
 
 ## 3D chop etish
 

@@ -1575,3 +1575,41 @@ dialog::backdrop {
     gap: 6px;
   }
 }
+
+@media (min-width: 891px) {
+  .top {
+    gap: clamp(16px, 2.5vw, 42px);
+  }
+  nav {
+    gap: clamp(14px, 2vw, 32px);
+  }
+  .search {
+    min-width: 0;
+  }
+  .profile {
+    margin-left: -8px;
+  }
+}
+@media (min-width: 891px) and (max-width: 1120px) {
+  .top {
+    gap: 20px;
+  }
+  nav {
+    gap: 15px;
+  }
+  nav a {
+    gap: 5px;
+    font-size: 14px;
+  }
+  .search kbd {
+    display: none;
+  }
+}
+@media (max-width: 500px) {
+  nav svg {
+    display: none;
+  }
+  nav a {
+    font-size: clamp(11px, 3.35vw, 14px);
+  }
+}

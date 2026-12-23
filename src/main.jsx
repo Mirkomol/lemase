@@ -19,7 +19,7 @@ import {
   ArrowLeft,
   ListChecks,
   TriangleAlert,
-  Copy,
+  BookOpen,
   CodeXml,
   CircuitBoard,
   Package,
@@ -27,7 +27,6 @@ import {
   RotateCcw,
   Cpu,
   Compass,
-  Download,
 } from "lucide-react";
 import { projects, duration, levels, boards, partNames } from "./projects";
 import { lessons } from "./lessons";
@@ -35,10 +34,14 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/manrope";
 import { Wiring, color as wireColor } from "./Wiring";
 import "./style.css";
+import { Save, CodeBlock } from "./LessonControls";
+import { introductions } from "./introductions";
+import { IntroList, IntroLesson } from "./Intro";
 import { PrintLink, PrintDialog } from "./Printing";
 const Viewer = lazy(() => import("./Viewer"));
 const pages = [
   ["home", "Loyihalar", LayoutGrid],
+  ["intro", "Kirish darslari", BookOpen],
   ["learn", "Darslarim", GraduationCap],
   ["saved", "Saqlanganlar", Bookmark],
 ];
@@ -90,19 +93,6 @@ function Level({ p }) {
       </i>
       {levels[p.level]}
     </span>
-  );
-}
-function Save({ p, store }) {
-  const saved = store.saved.includes(p.id);
-  return (
-    <button
-      className={"save icon " + (saved ? "chosen" : "")}
-      title={saved ? "Saqlanganlardan olib tashlash" : "Saqlash"}
-      aria-pressed={saved}
-      onClick={() => store.toggle(p.id)}
-    >
-      <Bookmark fill={saved ? "currentColor" : "none"} />
-    </button>
   );
 }
 function ChipIcon({ board }) {
@@ -182,7 +172,7 @@ function Header({ page, q, search, go, progress }) {
           <input
             ref={input}
             type="search"
-            placeholder="Loyiha qidirish..."
+            placeholder="Dars yoki loyiha..."
             value={q}
             onChange={(e) => search(e.target.value)}
           />
@@ -202,7 +192,7 @@ function Header({ page, q, search, go, progress }) {
               <div className="catch" onClick={() => setMenu(false)} />
               <div className="popup user">
                 <strong>Mening natijalarim</strong>
-                <p>{Object.keys(progress).length} ta boshlangan loyiha</p>
+                <p>{Object.keys(progress).length} ta boshlangan dars</p>
                 <p>{done} ta tugallangan dars</p>
                 <button
                   className="primary"
@@ -348,12 +338,25 @@ function Catalog({
   }, []);
   const home = page === "home";
   const normalize = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const listed = (p) =>
+    home ||
+    page === "intro" ||
+    (page === "learn" ? store.progress[p.id] : store.saved.includes(p.id));
+  const courses = introductions.filter(
+    (p) =>
+      listed(p) &&
+      (page === "intro" ||
+        ((!board || p.board === board) &&
+          (!filter.level.length || filter.level.includes(0)) &&
+          (!filter.time.length || filter.time.includes(0)))) &&
+      normalize(
+        [p.title, p.project, p.summary, p.about, p.needs].join(" "),
+      ).includes(normalize(q)),
+  );
+  if (page === "intro") return <IntroList {...{ courses, store }} expanded />;
   const data = projects.filter(
     (p) =>
-      (home ||
-        (page === "learn"
-          ? store.progress[p.id]
-          : store.saved.includes(p.id))) &&
+      listed(p) &&
       (!board || p.board === board) &&
       (!filter.level.length || filter.level.includes(p.level)) &&
       (!filter.time.length ||
@@ -369,6 +372,7 @@ function Catalog({
   return (
     <>
       {home && !q && <Hero {...{ store, index, setIndex }} />}
+      {home && !q && <IntroList courses={introductions} store={store} />}
       <section className="catalog">
         <div className="row titlebar">
           <h2>
@@ -412,6 +416,9 @@ function Catalog({
             ))}
           </div>
         </div>
+        {(!home || q) && courses.length > 0 && (
+          <IntroList {...{ courses, store }} />
+        )}
         <div className="grid">
           {data.map((p) => {
             const pr = store.progress[p.id];
@@ -452,7 +459,7 @@ function Catalog({
             );
           })}
         </div>
-        {!data.length && (
+        {!data.length && !(courses.length && (!home || q)) && (
           <div className="blank">
             <Compass />
             <h3>
@@ -556,42 +563,6 @@ function Circuit({ lesson, sel, choose }) {
         })}
       </div>
       <p className="tip">{lesson.wires[sel][2]}</p>
-    </>
-  );
-}
-function Code({ p, lesson }) {
-  const [copied, set] = useState("Nusxalash");
-  return (
-    <>
-      <h3>{p.id === "tank" ? "Python" : "Arduino IDE"}</h3>
-      <p>{lesson.setup}</p>
-      <div className="codebar">
-        <a
-          href={
-            "data:text/plain;charset=utf-8," + encodeURIComponent(lesson.code)
-          }
-          download={p.id + (p.id === "tank" ? ".py" : ".ino")}
-        >
-          <Download /> Yuklash
-        </a>
-        <button
-          className="plain"
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(lesson.code);
-              set("Nusxalandi");
-            } catch {
-              set("Kodni qo‘lda belgilang");
-            }
-          }}
-        >
-          <Copy />
-          {copied}
-        </button>
-      </div>
-      <pre>
-        <code>{lesson.code}</code>
-      </pre>
     </>
   );
 }
@@ -788,7 +759,16 @@ function Lesson({ store, p, back, saveProgress }) {
               </>
             )}
             {tab === 2 && <Circuit {...{ lesson, sel, choose }} />}
-            {tab === 3 && <Code p={p} lesson={lesson} />}
+            {tab === 3 && (
+              <>
+                <h3>{p.id === "tank" ? "Python" : "Arduino IDE"}</h3>
+                <p>{lesson.setup}</p>
+                <CodeBlock
+                  filename={p.id + (p.id === "tank" ? ".py" : ".ino")}
+                  code={lesson.code}
+                />
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -812,7 +792,8 @@ function App() {
     [highlight, pick] = useState("");
   const [path, id] = route.split("/"),
     page = pages.some((x) => x[0] === path) ? path : "home",
-    p = projects.find((x) => x.id === id);
+    intro = introductions.find((x) => x.id === id),
+    p = intro || projects.find((x) => x.id === id);
   useEffect(() => {
     function change() {
       routeTo(location.hash.slice(1) || "home");
@@ -837,12 +818,16 @@ function App() {
   };
   const store = {
     print,
+    go,
     saved,
     progress,
     toggle: (id) => setSaved(toggled(saved, id)),
     open: (p) => {
       setQ("");
-      location.hash = page + "/" + p.id;
+      location.hash =
+        (page === "home" && introductions.includes(p) ? "intro" : page) +
+        "/" +
+        p.id;
     },
     view: (p) => {
       pick("");
@@ -859,7 +844,13 @@ function App() {
         }}
       />
       <main className="wrap">
-        {p ? (
+        {intro ? (
+          <IntroLesson
+            key={p.id}
+            {...{ p, store, saveProgress }}
+            back={() => (location.hash = page)}
+          />
+        ) : p ? (
           <Lesson
             key={p.id}
             {...{ p, store, saveProgress }}
