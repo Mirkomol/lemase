@@ -804,5 +804,19 @@
   "Hisob-kitob so‘mda": "Prices settled in UZS",
   "Valyuta": "Currency",
   "Siz bilan telefon orqali bog‘lanamiz.": "We will call you.",
-  "Boshqaruv": "Management"
+  "Boshqaruv": "Management",
+  "Animatsiya": "Animation",
+  "Pauza": "Pause",
+  "Tezlik": "Speed",
+  "Animatsiya vaqti": "Timeline",
+  "Parraklar aylanishi": "Propeller rotation",
+  "G‘ildiraklar harakati": "Wheel motion",
+  "Kamera burilishi": "Camera pan",
+  "Robot salomi": "Robot greeting",
+  "Sensor skaneri": "Sensor sweep",
+  "Robot qo‘li harakati": "Robotic arm motion",
+  "Svetofor sikli": "Traffic light cycle",
+  "Namunaviy harorat": "Simulated temperature",
+  "Model animatsiyasi": "Model animation",
+  "360° ko‘rish": "360° view"
 }

@@ -140,3 +140,9 @@ docker compose down
 Bitta Node.js 24 jarayoni statik fayllar va API ga xizmat qiladi. Konteyner oddiy foydalanuvchi nomidan, faqat o‘qiladigan tizim bilan ishlaydi. SQLite va fayllar /data manzilidagi lemase-data hajmida saqlanadi. Zaxira olish uchun xizmatni to‘xtatib, hajmni to‘liq nusxalang. `down -v` ma’lumotlarni o‘chiradi. Bir vaqtning o‘zida bitta xizmat nusxasidan foydalaning.
 
 Portni LEMASE_PORT orqali sozlang. Tashqi trafik uchun HTTPS reverse proxy ishlating va LEMASE_ORIGIN ni tashqi manzilga belgilang, masalan `https://shop.example.com`. Oxiriga / qo‘ymang. Proxy orqali alohida mijoz IP manzillari uzatilmasa, kirish urinishlari limiti umumiy bo‘ladi.
+
+## 3D animatsiyalar
+
+Loyihaning 3D oynasida **Animatsiya** tugmasini bosing. Vaqt chizig‘ini surib harakatni bosqichma-bosqich ko‘rish, tezlikni 1×, 0.5× yoki 0.25× ga sozlash mumkin. × tugmasi modelni asl holatiga qaytaradi.
+
+Sakkizta asosiy loyiha uchun harakatlar `src/motion.js` da model qismlarining nomlari va aylanish o‘qlariga bog‘langan. GLB geometriyasini almashtirganda ularni tekshiring va `npm test` ni bajaring. Admin yuklagan GLB ichida animatsiya bo‘lsa, birinchi davomiyligi musbat klip ishlatiladi. Statik GLB markazi atrofida aylanadi. Namoyishlar o‘quv uchun mo‘ljallangan. Ob-havo ko‘rsatkichlari namunaviy, fizik hisoblash va mikrokontroller kodini bajarish ko‘zda tutilmagan.

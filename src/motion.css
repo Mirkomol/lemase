@@ -1,0 +1,83 @@
+.motion-start,
+.motion-panel,
+.motion-title {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 650;
+  border-radius: 22px;
+  box-shadow: 0 4px 16px #1b12431c;
+}
+.motion-start,
+.motion-panel .motion-play {
+  color: white;
+  background: var(--accent);
+}
+.motion-start {
+  padding: 0 16px;
+  height: 38px;
+}
+.motion-start:hover,
+.motion-panel .motion-play:hover {
+  background: #5332de;
+}
+.motion-start svg {
+  width: 16px;
+}
+.motion-panel {
+  right: 16px;
+  max-width: 500px;
+  margin: auto;
+  background: #fffffff2;
+  padding: 5px 7px;
+  gap: 5px;
+  touch-action: auto;
+}
+.motion-panel button {
+  height: 34px;
+  min-width: 34px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 22px;
+}
+.motion-panel button:hover {
+  background: #ece9ff;
+}
+.motion-panel input {
+  min-width: 0;
+  flex: 1;
+  accent-color: var(--accent);
+  cursor: pointer;
+  touch-action: none;
+}
+.motion-title {
+  left: 0;
+  bottom: calc(100% + 5px);
+  background: #ffffffed;
+  padding: 5px 12px;
+  color: #5139bc;
+  font-size: 13px;
+}
+.viewer:has(.motion-panel) .mount {
+  bottom: 64px;
+}
+@media (max-width: 675px) {
+  .motion-panel,
+  .motion-start {
+    left: 9px;
+    bottom: 9px;
+  }
+  .motion-panel {
+    right: 9px;
+    gap: 1px;
+  }
+  .motion-start {
+    font-size: 13px;
+    padding: 0 12px;
+  }
+}

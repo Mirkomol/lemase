@@ -6,6 +6,9 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import {
+  Play,
+  Pause,
+  X,
   Plus,
   Minus,
   RotateCcw,
@@ -14,8 +17,46 @@ import {
   Layers,
   Box,
 } from "lucide-react";
+import { createMotion } from "./motion";
+import "./motion.css";
 import { partNames } from "./projects";
 export default function Viewer({ p, focus, pick, full }) {
+  const [playing, play] = useState(false),
+    [show, showPlayer] = useState(false),
+    [rate, speed] = useState(1);
+  const position = useRef(0),
+    seekBar = useRef(null);
+  function closePlayer() {
+    play(false);
+    showPlayer(false);
+    position.current = 0;
+    ops.current.stop?.();
+  }
+  function start() {
+    pick("");
+    split(false);
+    showPlayer(true);
+    play(true);
+  }
+  useEffect(() => {
+    if (!show) return;
+    const control = ops.current;
+    let frame, last;
+    function step(now) {
+      if (last !== undefined)
+        position.current =
+          (position.current +
+            (Math.min(now - last, 100) * rate) /
+              (control.motion.seconds * 1000)) %
+          1;
+      last = now;
+      control.draw(position.current);
+      if (seekBar.current) seekBar.current.value = position.current;
+      if (playing) frame = requestAnimationFrame(step);
+    }
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [playing, show, rate]);
   const mount = useRef(),
     ops = useRef({}),
     [explode, split] = useState(false),
@@ -33,6 +74,9 @@ export default function Viewer({ p, focus, pick, full }) {
   useEffect(() => {
     const host = mount.current;
     set(false);
+    play(false);
+    showPlayer(false);
+    position.current = 0;
     let renderer,
       stopped = false,
       root;
@@ -86,11 +130,14 @@ export default function Viewer({ p, focus, pick, full }) {
         tan = Math.tan(T.MathUtils.degToRad(17));
       distance = 0;
       root.updateMatrixWorld();
-      root.traverse((o) => {
+      root.traverseVisible((o) => {
         if (o.isMesh) {
-          const a = o.geometry.attributes.position;
-          for (let i = 0; i < a.count; i += 3) {
-            v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld);
+          const a = o.geometry.attributes.position,
+            index = o.geometry.index;
+          for (let i = 0; i < (index?.count ?? a.count); i += 3) {
+            v.fromBufferAttribute(a, index ? index.getX(i) : i).applyMatrix4(
+              o.matrixWorld,
+            );
             distance = Math.max(
               distance,
               v.dot(dir) +
@@ -110,10 +157,12 @@ export default function Viewer({ p, focus, pick, full }) {
     };
     const obs = new ResizeObserver(bounds);
     obs.observe(host);
+    let isAnimated = false;
     function style() {
       const { focus, explode } = active.current;
       for (const { obj, origin, diff } of groups) {
-        obj.position.copy(origin).addScaledVector(diff, explode ? 1 : 0);
+        if (!isAnimated)
+          obj.position.copy(origin).addScaledVector(diff, explode ? 1 : 0);
         const dim =
           focus &&
           groups.some((g) => g.obj.name === focus) &&
@@ -121,6 +170,7 @@ export default function Viewer({ p, focus, pick, full }) {
         obj.traverse((o) => {
           if (o.isMesh) {
             const m = o.material;
+            if (m.isMeshBasicMaterial && m.map) return;
             m.transparent = !!dim;
             m.opacity = dim ? 0.105 : 1;
             m.depthWrite = !dim;
@@ -138,6 +188,16 @@ export default function Viewer({ p, focus, pick, full }) {
           prior = active.current.explode;
           bounds();
         }
+      },
+      draw(t) {
+        isAnimated = true;
+        this.motion.seek(t);
+        render();
+      },
+      stop() {
+        isAnimated = false;
+        this.motion?.stop();
+        style();
       },
       reset,
       zoom: (factor) => {
@@ -203,6 +263,7 @@ export default function Viewer({ p, focus, pick, full }) {
             if (o.isMesh) o.material = o.material.clone();
           });
         });
+        ops.current.motion = createMotion(p, g);
         bounds();
         style();
         set(true);
@@ -239,6 +300,7 @@ export default function Viewer({ p, focus, pick, full }) {
       obs.disconnect();
       orbit.dispose();
       env.dispose();
+      ops.current.motion?.dispose?.();
       if (root) dispose(root);
       renderer.dispose();
       renderer.forceContextLoss();
@@ -294,6 +356,7 @@ export default function Viewer({ p, focus, pick, full }) {
             <button
               title="Asl holat"
               onClick={() => {
+                closePlayer();
                 pick("");
                 split(false);
                 ops.current.reset();
@@ -302,13 +365,68 @@ export default function Viewer({ p, focus, pick, full }) {
               <RotateCcw />
             </button>
           </div>
-          <button
-            className={"see3d " + (explode ? "selected" : "")}
-            onClick={() => split(!explode)}
-          >
-            <Layers />
-            {explode ? "Yig‘ish" : "Ajratish"}
-          </button>
+          {ops.current.motion &&
+            (show ? (
+              <div className="motion-panel">
+                <div className="motion-title">{ops.current.motion.title}</div>
+                <button
+                  className="motion-play"
+                  title={playing ? "Pauza" : "Davom ettirish"}
+                  onClick={() => play(!playing)}
+                >
+                  {playing ? <Pause /> : <Play />}
+                </button>
+                <input
+                  ref={seekBar}
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.001"
+                  defaultValue="0"
+                  aria-label="Animatsiya vaqti"
+                  onChange={(e) => {
+                    play(false);
+                    position.current = +e.target.value;
+                    ops.current.draw(position.current);
+                  }}
+                />
+                <button
+                  title="Tezlik"
+                  onClick={() =>
+                    speed(rate === 1 ? 0.5 : rate === 0.5 ? 0.25 : 1)
+                  }
+                >
+                  {rate}×
+                </button>
+                <button
+                  title="Qayta boshlash"
+                  onClick={() => {
+                    position.current = 0;
+                    ops.current.draw(0);
+                    play(true);
+                  }}
+                >
+                  <RotateCcw />
+                </button>
+                <button title="Yopish" onClick={closePlayer}>
+                  <X />
+                </button>
+              </div>
+            ) : (
+              <button className="motion-start" onClick={start}>
+                <Play fill="currentColor" />
+                Animatsiya
+              </button>
+            ))}
+          {!show && (
+            <button
+              className={"see3d " + (explode ? "selected" : "")}
+              onClick={() => split(!explode)}
+            >
+              <Layers />
+              {explode ? "Yig‘ish" : "Ajratish"}
+            </button>
+          )}
         </>
       )}
     </div>

@@ -804,5 +804,19 @@
   "Hisob-kitob so‘mda": "Расчёт в сумах",
   "Valyuta": "Валюта",
   "Siz bilan telefon orqali bog‘lanamiz.": "Мы свяжемся с вами по телефону.",
-  "Boshqaruv": "Управление"
+  "Boshqaruv": "Управление",
+  "Animatsiya": "Анимация",
+  "Pauza": "Пауза",
+  "Tezlik": "Скорость",
+  "Animatsiya vaqti": "Шкала времени",
+  "Parraklar aylanishi": "Вращение винтов",
+  "G‘ildiraklar harakati": "Вращение колёс",
+  "Kamera burilishi": "Поворот камеры",
+  "Robot salomi": "Приветствие робота",
+  "Sensor skaneri": "Сканирование датчиком",
+  "Robot qo‘li harakati": "Движение манипулятора",
+  "Svetofor sikli": "Цикл светофора",
+  "Namunaviy harorat": "Пример температуры",
+  "Model animatsiyasi": "Анимация модели",
+  "360° ko‘rish": "Обзор 360°"
 }
