@@ -3,6 +3,7 @@ import { cp, mkdir } from "node:fs/promises";
 await build({ build: { outDir: "dist/client" } });
 await build({
   configFile: false,
+  publicDir: false,
   build: {
     ssr: "server/worker.js",
     outDir: "dist/server",
