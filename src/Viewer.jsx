@@ -1,3 +1,4 @@
+/** @jsxImportSource ./i18n */
 import React, { useState, useEffect, useRef } from "react";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";

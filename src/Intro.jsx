@@ -1,3 +1,4 @@
+/** @jsxImportSource ./i18n */
 import React, { useRef, useState } from "react";
 import {
   ArrowLeft,

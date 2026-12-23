@@ -1,3 +1,6 @@
+/** @jsxImportSource ./i18n */
+import { lang, t } from "./i18n/translate";
+document.documentElement.lang = lang;
 import React, { useEffect, useState, useRef, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -168,6 +171,19 @@ function Header({ page, q, search, go, progress, data }) {
           />
           {!q && <kbd>/</kbd>}
         </label>
+        <select
+          className="language"
+          aria-label="Til / Language / Язык"
+          value={lang}
+          onChange={(e) => {
+            localStorage.setItem("lemase:lang", e.target.value);
+            location.reload();
+          }}
+        >
+          <option value="uz">UZ</option>
+          <option value="ru">RU</option>
+          <option value="en">EN</option>
+        </select>
         <Account {...{ data, go, progress }} />
       </div>
     </header>
@@ -318,7 +334,7 @@ function Catalog({
     ]),
   ];
   const home = page === "home";
-  const normalize = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const normalize = (s) => s.toLowerCase().replace(/[^a-zа-яё0-9]/g, "");
   const listed = (p) =>
     home ||
     page === "intro" ||
@@ -332,7 +348,16 @@ function Catalog({
           (!filter.time.length ||
             filter.time.includes(p.time <= 60 ? 0 : p.time <= 120 ? 1 : 2)))) &&
       normalize(
-        [p.title, p.project, p.summary, p.about, p.needs].join(" "),
+        [
+          p.title,
+          p.project,
+          p.summary,
+          p.about,
+          p.needs,
+          t(p.title),
+          t(p.project),
+          t(p.summary),
+        ].join(" "),
       ).includes(normalize(q)),
   );
   if (page === "intro") return <IntroList {...{ courses, store }} expanded />;
@@ -344,7 +369,12 @@ function Catalog({
       (!filter.time.length ||
         filter.time.includes(p.time <= 60 ? 0 : p.time <= 120 ? 1 : 2)) &&
       normalize(
-        p.title + p.board + p.desc + p.parts.map((d) => d[1]).join(" "),
+        p.title +
+          t(p.title) +
+          t(p.desc) +
+          p.board +
+          p.desc +
+          p.parts.map((d) => d[1]).join(" "),
       ).includes(normalize(q)),
   );
   const n = filter.level.length + filter.time.length;
@@ -820,7 +850,7 @@ function App({ data, reload }) {
   const saveProgress = (id, val) => setProgress((pr) => ({ ...pr, [id]: val }));
   useEffect(() => {
     document.title =
-      (p?.title || pages.find((x) => x[0] === page)?.[1] || "Admin paneli") +
+      t(p?.title || pages.find((x) => x[0] === page)?.[1] || "Admin paneli") +
       " · Lemase";
     if (p && !progress[p.id]) saveProgress(p.id, { index: 0, done: false });
   }, [route]);

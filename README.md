@@ -100,8 +100,43 @@ STL fayllarni millimetrda 100% masshtab bilan oching. Har bir loyihada ko‘rsat
 
 ## Do‘kon
 
-`/#shop` — 3D bosma mahsulotlar va sensorlar katalogi. `/#admin/shop` — mahsulotlar, zaxira va buyurtmalar boshqaruvi. Bo‘sh katalogda xarid qilib bo‘lmaydigan namunalar chiqadi. Admin rasm, narx, qoldiq va tavsifni tekshirgach **Sotuvga chiqarish** ni belgilaydi. Narxlar so‘mda.
+`/#shop` — 3D bosma mahsulotlar va sensorlar katalogi. `/#admin/shop` — mahsulotlar, zaxira va buyurtmalar boshqaruvi. Birinchi ochishda to‘rtta mahsulot namunaviy narx va qoldiq bilan sotuvga chiqadi. Ularni haqiqiy buyurtmalarni olishdan avval tekshiring. Tahrirlangan va o‘chirilgan mahsulotlar keyingi ochilishda qayta yozilmaydi. Admin rasm, narx, qoldiq va tavsifni tekshirgach **Sotuvga chiqarish** ni belgilaydi. Narxlar so‘mda.
 
 Savat brauzerda saqlanadi. Buyurtma uchun tizimga kirish, ism, telefon va shahar yoki tuman kerak. Xaridor o‘z buyurtmalarini ko‘radi. Admin buyurtmani tasdiqlaydi, jo‘natadi, yetkazilgan deb belgilaydi yoki bekor qiladi. Yakunlangan va bekor qilingan buyurtma holati o‘zgarmaydi. To‘lov va yetkazib berish telefon orqali kelishiladi. Sayt pul yechmaydi.
 
 Narx serverda qayta hisoblanadi. Mavjud qoldiqdan buyurtma soni bir martada band qilinadi. Bekor qilish qoldiqni tiklaydi. Mahsulot o‘chirilsa ham oldingi buyurtmalardagi nom va narx saqlanadi.
+
+
+## Tillar va valyuta
+
+UZ, RU va EN menyusi interfeys va mavjud darslar tilini o‘zgartiradi. Birinchi ochilishda o‘zbek tili tanlanadi. Til va valyuta shu brauzerda saqlanadi. Yangi matnlar kiritilgan tilda ko‘rinadi. Qo‘shimcha tarjimalar uchun `src/i18n/en.json` va `src/i18n/ru.json` lug‘atlariga asl matnni kalit sifatida qo‘shing. Texnik tarjimalarni ishlatishdan avval tekshiring.
+
+Do‘kon UZS va USD ni birga ko‘rsatadi. Asosiy narx va buyurtma summasi butun so‘mda saqlanadi. USD taxminiy qiymati uchun [Markaziy bank](https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/) 23.12.2026 kuni bergan 12 058,04 so‘mlik kurs ishlatiladi. Bu avtomatik yangilanmaydi. Kursni yangilashda `src/Shop.jsx` ichidagi rate va ko‘rsatilgan sanani birga almashtiring.
+
+## Docker Compose
+
+Docker Engine va Compose v2 kerak. Manba kodidan ishga tushirish uchun loyiha papkasida quyidagi buyruqni bajaring.
+
+```sh
+docker compose up -d --build --wait
+```
+
+Tayyor Linux AMD64 paketidan foydalanilsa, arxivni ochib, `compose.yaml` joylashgan papkada quyidagilarni bajaring.
+
+```sh
+docker load -i lemase.tar.gz
+docker compose up -d --no-build --wait
+```
+
+[Mahalliy sayt](http://localhost:8080) orqali shaxsiy hisob yarating. Docker bazasi va foydalanuvchilari ChatGPT Sites bazasidan mustaqil. Quyidagi email o‘rniga o‘z hisobingizni yozing. Keyin sahifani yangilang.
+
+```sh
+docker compose exec lemase node server/admin.js ism@example.com
+docker compose ps
+docker compose logs --tail 50 lemase
+docker compose down
+```
+
+Bitta Node.js 24 jarayoni statik fayllar va API ga xizmat qiladi. Konteyner oddiy foydalanuvchi nomidan, faqat o‘qiladigan tizim bilan ishlaydi. SQLite va fayllar /data manzilidagi lemase-data hajmida saqlanadi. Zaxira olish uchun xizmatni to‘xtatib, hajmni to‘liq nusxalang. `down -v` ma’lumotlarni o‘chiradi. Bir vaqtning o‘zida bitta xizmat nusxasidan foydalaning.
+
+Portni LEMASE_PORT orqali sozlang. Tashqi trafik uchun HTTPS reverse proxy ishlating va LEMASE_ORIGIN ni tashqi manzilga belgilang, masalan `https://shop.example.com`. Oxiriga / qo‘ymang. Proxy orqali alohida mijoz IP manzillari uzatilmasa, kirish urinishlari limiti umumiy bo‘ladi.

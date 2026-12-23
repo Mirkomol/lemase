@@ -1,0 +1,18 @@
+services:
+  lemase:
+    build: .
+    image: lemase:local
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${LEMASE_PORT:-8080}:8080"
+    environment:
+      LEMASE_ORIGIN: ${LEMASE_ORIGIN:-}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - lemase-data:/data
+volumes:
+  lemase-data:

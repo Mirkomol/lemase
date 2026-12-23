@@ -1,3 +1,5 @@
+/** @jsxImportSource ./i18n */
+import { t } from "./i18n/translate";
 import React, { useState, useRef, useEffect, Suspense, lazy } from "react";
 import {
   Printer,
@@ -19,7 +21,7 @@ const archive = (id) =>
 const poster = (id) =>
   window.lemasePrints?.[id + ".webp"] ?? "./prints/" + id + ".webp";
 const lengthText = ({ files, bytes }) =>
-  files.length + " ta STL · " + Math.ceil(bytes / 1024) + " KB";
+  files.length + " " + t("ta STL") + " · " + Math.ceil(bytes / 1024) + " KB";
 
 export function PrintLink({ p, open, compact = false }) {
   const kit = kits[p.id];
@@ -40,8 +42,8 @@ export function PrintLink({ p, open, compact = false }) {
     return (
       <button
         className="print-mini"
-        title={kit.title + " · 3D chop etish"}
-        aria-label={p.title + " uchun STL fayllari"}
+        title={t(kit.title) + " · " + t("3D chop etish")}
+        aria-label={t(p.title) + " · " + t("STL fayllari")}
         onClick={() => open(p)}
       >
         <Printer />

@@ -20,7 +20,9 @@ const hash = (pw, salt) =>
     p: 3,
     maxmem: 64 * 1024 * 1024,
   });
-export function localBackend(folder = resolve("../.lemase-data")) {
+export function localBackend(
+  folder = process.env.LEMASE_DATA || resolve("../.lemase-data"),
+) {
   mkdirSync(folder, { recursive: true, mode: 0o700 });
   const sql = new DatabaseSync(resolve(folder, "data.sqlite"));
   sql.exec(
@@ -178,10 +180,10 @@ export function middleware(server) {
     if (!req.url.startsWith("/api/")) return next();
     try {
       const url =
-        (req.socket.encrypted ? "https" : "http") +
-        "://" +
-        req.headers.host +
-        req.url;
+        (process.env.LEMASE_ORIGIN ||
+          (req.socket.encrypted ? "https" : "http") +
+            "://" +
+            req.headers.host) + req.url;
       const request = new Request(url, {
         headers: req.headers,
         method: req.method,

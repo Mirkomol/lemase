@@ -1,3 +1,4 @@
+/** @jsxImportSource ./i18n */
 import React, { useState, useEffect, useRef } from "react";
 import {
   ShoppingBag,
@@ -16,25 +17,18 @@ import {
 import { api } from "./Account";
 import "./shop.css";
 const categories = { print: "3D bosma", sensor: "Sensorlar" };
-const examples = [
-  [
-    "Robot qo‘l qismlari",
-    "arm",
-    "Robot qo‘li uchun 3D printerda chiqarilgan mexanik qismlar.",
-  ],
-  ["HC-SR04", "sonar", "Ultratovush yordamida masofani o‘lchaydigan modul."],
-  ["Robot mashina shassisi", "car", "G‘ildirakli robot uchun 3D bosma asos."],
-  ["DHT11", "temp", "Harorat va havo namligini o‘lchaydigan sensor."],
-].map(([title, key, description], i) => ({
-  title,
-  description,
-  category: i % 2 ? "sensor" : "print",
-  image: i % 2 ? "./shop/" + key + ".svg" : "./prints/" + key + ".webp",
-  price: "",
-  available: 0,
-  published: false,
-}));
-const money = (n) => new Intl.NumberFormat("uz-UZ").format(n) + " so‘m";
+import { lang, t } from "./i18n/translate";
+const rate = 12058.04;
+function Money({ amount, currency }) {
+  const uzs = new Intl.NumberFormat("uz-UZ").format(amount) + " UZS";
+  const usd = "$" + (amount / rate).toFixed(2);
+  return (
+    <span className="money">
+      {currency === "USD" ? usd : uzs}
+      <small>{currency === "USD" ? uzs : usd}</small>
+    </span>
+  );
+}
 const status = {
   new: "Yangi",
   confirmed: "Tasdiqlandi",
@@ -44,6 +38,7 @@ const status = {
 };
 const endpoint = "shop/products";
 function ProductForm({ item, save, back, busy }) {
+  const [usd, setUsd] = useState("");
   const [p, set] = useState({ ...item, previous: item.available }),
     [file, pick] = useState(null);
   const [preview, show] = useState("");
@@ -131,7 +126,22 @@ function ProductForm({ item, save, back, busy }) {
           />
         </label>
         <div className="shop-pair">
-          {field("price", "Narxi (so‘m)", "number")}
+          <div onChange={() => setUsd("")}>
+            {field("price", "Narxi (so‘m)", "number")}
+          </div>
+          <label>
+            USD
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              value={usd || (p.price ? (p.price / rate).toFixed(2) : "")}
+              onChange={(e) => {
+                setUsd(e.target.value);
+                set({ ...p, price: Math.round(+e.target.value * rate) });
+              }}
+            />
+          </label>
           {field("available", "Qoldiq (dona)", "number")}
         </div>
         <label className="shop-tick">
@@ -222,12 +232,25 @@ export default function Shop({ data, manage = false, q = "" }) {
     edit(p);
   }
   const visible = (products || []).filter((p) => manage || p.published);
-  const demo = products && visible.length === 0;
-  const items = (demo ? examples : visible)
+  const [currency, setCurrency] = useState(() => {
+    try {
+      return localStorage.getItem("lemase:currency") || "UZS";
+    } catch {
+      return "UZS";
+    }
+  });
+  const money = (amount) => <Money amount={amount} currency={currency} />;
+  const items = visible
     .filter(
       (p) =>
         (!category || category === p.category) &&
-        [p.title, p.description, categories[p.category]]
+        [
+          p.title,
+          p.description,
+          categories[p.category],
+          t(p.title),
+          t(p.description),
+        ]
           .join(" ")
           .toLowerCase()
           .includes((filter || q).toLowerCase()),
@@ -304,9 +327,11 @@ export default function Shop({ data, manage = false, q = "" }) {
       update({});
       nav("orders");
       notify(
-        "Buyurtma qabul qilindi · " +
+        t("Buyurtma qabul qilindi ·") +
+          " " +
           receipt.id.slice(0, 8).toUpperCase() +
-          ". Siz bilan telefon orqali bog‘lanamiz.",
+          ". " +
+          t("Siz bilan telefon orqali bog‘lanamiz."),
       );
     });
   }
@@ -383,6 +408,32 @@ export default function Shop({ data, manage = false, q = "" }) {
           </button>
         )}
       </div>
+      <div className="fx">
+        <div>
+          {["UZS", "USD"].map((c) => (
+            <button
+              key={c}
+              aria-pressed={currency === c}
+              onClick={() => {
+                setCurrency(c);
+                try {
+                  localStorage.setItem("lemase:currency", c);
+                } catch {}
+              }}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+        <a
+          href="https://cbu.uz/uz/arkhiv-kursov-valyut/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          1 USD ≈ 12 058,04 UZS · 23.12.2026
+        </a>
+        <span>Hisob-kitob so‘mda</span>
+      </div>
       {error && (
         <div role="alert">
           {error} <button onClick={() => run(async () => {})}>Yangilash</button>
@@ -426,38 +477,29 @@ export default function Shop({ data, manage = false, q = "" }) {
               <option value="-1">Avval qimmat</option>
             </select>
           </div>
-          {demo && (
-            <p className="demo-note">
-              {manage
-                ? "Namunalardan birini moslang yoki yangi mahsulot qo‘shing."
-                : "Hozircha namunalar ko‘rsatilmoqda. Sotuv boshlangach narxlar chiqadi."}
-            </p>
-          )}
           <div className="shop-grid">
             {items.map((p) => (
               <article key={p.id || p.title}>
                 <div className="shop-img">
                   <img src={p.image} alt={p.title} />
                   <span>
-                    {demo
-                      ? "Namuna"
-                      : manage && !p.published
-                        ? "Qoralama"
-                        : categories[p.category]}
+                    {manage && !p.published
+                      ? "Qoralama"
+                      : categories[p.category]}
                   </span>
                 </div>
                 <div className="shop-body">
                   <h3>{p.title}</h3>
                   <p>{p.description}</p>
-                  {!demo && (
+                  {
                     <small>
                       {p.available
-                        ? p.available + " dona mavjud"
+                        ? p.available + " " + t("dona mavjud")
                         : "Zaxirada yo‘q"}
                     </small>
-                  )}
+                  }
                   <div className="row">
-                    {!demo && <strong>{money(p.price)}</strong>}
+                    {<strong>{money(p.price)}</strong>}
                     {manage ? (
                       <div className="row">
                         <button
@@ -473,7 +515,9 @@ export default function Shop({ data, manage = false, q = "" }) {
                             title="O‘chirish"
                             disabled={busy}
                             onClick={() => {
-                              if (confirm(p.title + " o‘chirilsinmi?"))
+                              if (
+                                confirm(t(p.title) + " " + t("o‘chirilsinmi?"))
+                              )
                                 run(() =>
                                   api(endpoint, "DELETE", {
                                     id: p.id,
@@ -491,7 +535,7 @@ export default function Shop({ data, manage = false, q = "" }) {
                         )}
                       </div>
                     ) : (
-                      !demo && quantity(p)
+                      quantity(p)
                     )}
                   </div>
                 </div>
@@ -598,7 +642,7 @@ export default function Shop({ data, manage = false, q = "" }) {
                 <h3>#{o.id.slice(0, 8).toUpperCase()}</h3>
                 <strong>{status[o.status]}</strong>
               </div>
-              <small>{new Date(o.created).toLocaleString("uz-UZ")}</small>
+              <small>{new Date(o.created).toLocaleString(lang)}</small>
               <p>
                 {o.name} · <a href={"tel:" + o.phone}>{o.phone}</a> · {o.city}
               </p>
@@ -621,7 +665,7 @@ export default function Shop({ data, manage = false, q = "" }) {
                       const val = e.target.value;
                       if (
                         confirm(
-                          "Holat “" + status[val] + "” qilib o‘zgartirilsinmi?",
+                          t("Buyurtma holati") + " · " + t(status[val]) + "?",
                         )
                       )
                         run(() =>

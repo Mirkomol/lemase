@@ -1,3 +1,5 @@
+/** @jsxImportSource ./i18n */
+import { lang, t } from "./i18n/translate";
 import React, { useState, useEffect, lazy, Suspense } from "react";
 import {
   LayoutDashboard,
@@ -317,7 +319,7 @@ function Editor({ initial, files, upload, busy, save, cancel, error }) {
   const stop = () => {
     if (
       JSON.stringify(p) === JSON.stringify(initial) ||
-      confirm("Saqlanmagan o‘zgarishlar bekor qilinsinmi?")
+      confirm(t("Saqlanmagan o‘zgarishlar bekor qilinsinmi?"))
     )
       cancel();
   };
@@ -655,8 +657,7 @@ export default function Admin({ data, reload, go }) {
   }
   const save = (p, remove = false) =>
     run(async () => {
-      if (remove && !confirm("“" + p.title + "” butunlay o‘chirilsinmi?"))
-        return;
+      if (remove && !confirm(t("O‘chirish") + " · " + t(p.title) + "?")) return;
       await api("items", remove ? "DELETE" : p.id ? "PUT" : "POST", p);
       await reload();
       change(null);
@@ -862,7 +863,7 @@ export default function Admin({ data, reload, go }) {
                     )}
                   </div>
                   <div className="item-name">
-                    <strong>{p.name}</strong>
+                    <strong translate="no">{p.name}</strong>
                     <small>
                       {mediaSize(p)} ·{" "}
                       {
@@ -890,7 +891,7 @@ export default function Admin({ data, reload, go }) {
                       onClick={() =>
                         run(async () => {
                           const name = prompt(
-                            "Yangi nom (kengaytmasiz)",
+                            t("Yangi nom (kengaytmasiz)"),
                             p.name.replace(/\.[^.]+$/, ""),
                           );
                           if (!name) return;
@@ -908,7 +909,7 @@ export default function Admin({ data, reload, go }) {
                       title="O‘chirish"
                       onClick={() =>
                         run(async () => {
-                          if (!confirm("“" + p.name + "” o‘chirilsinmi?"))
+                          if (!confirm(t("O‘chirish") + " · " + p.name + "?"))
                             return;
                           await api("files/" + p.id, "DELETE");
                           setFiles(files.filter((f) => f !== p));
@@ -926,13 +927,13 @@ export default function Admin({ data, reload, go }) {
                     <Users />
                   </div>
                   <div className="item-name">
-                    <strong>{p.name}</strong>
+                    <strong translate="no">{p.name}</strong>
                     <small>{p.email}</small>
                   </div>
                   <small>
                     {p.id.startsWith("pending:")
                       ? "Kutilmoqda"
-                      : new Date(p.joined).toLocaleDateString("uz-UZ")}
+                      : new Date(p.joined).toLocaleDateString(lang)}
                   </small>
                   {p.email !== data.user.email && (
                     <div className="admin-actions">
@@ -951,7 +952,10 @@ export default function Admin({ data, reload, go }) {
                             if (
                               !confirm(
                                 p.name +
-                                  " profili va dars natijalari o‘chirilsinmi? Kirish hisobi saqlanadi.",
+                                  " " +
+                                  t(
+                                    "profili va dars natijalari o‘chirilsinmi? Kirish hisobi saqlanadi.",
+                                  ),
                               )
                             )
                               return;

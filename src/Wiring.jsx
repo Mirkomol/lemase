@@ -1,3 +1,4 @@
+/** @jsxImportSource ./i18n */
 import React from "react";
 import { lessons } from "./lessons";
 // Every connection maps to an explanation in lessons.js. Each tuple is

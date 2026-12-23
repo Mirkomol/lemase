@@ -388,3 +388,54 @@
     display: none;
   }
 }
+.fx {
+  display: flex;
+  align-items: center;
+  gap: 8px 18px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0 0 20px;
+}
+.fx div {
+  display: flex;
+  background: #ece9ff;
+  padding: 4px;
+  border-radius: 12px;
+}
+.fx button {
+  font-weight: 700;
+  padding: 8px 16px;
+  border-radius: 9px;
+}
+.fx button[aria-pressed="true"] {
+  background: white;
+  color: var(--accent);
+  box-shadow: 0 1px 4px #38259021;
+}
+.money {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.money small {
+  font-size: 13px;
+  font-weight: 500;
+}
+.shop-pair label {
+  min-width: 0;
+}
+.shop-pair {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 10px;
+}
+@media (max-width: 540px) {
+  .shop-pair {
+    grid-template-columns: 1fr 1fr;
+  }
+  .shop-pair > label:last-child {
+    grid-column: 1/-1;
+  }
+}

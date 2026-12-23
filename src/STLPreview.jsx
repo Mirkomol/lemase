@@ -1,3 +1,4 @@
+/** @jsxImportSource ./i18n */
 import React, { useEffect, useRef, useState } from "react";
 import * as T from "three";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";

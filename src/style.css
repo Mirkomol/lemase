@@ -1645,3 +1645,71 @@ dialog::backdrop {
     min-width: 0;
   }
 }
+.top .language {
+  color: var(--accent);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 6px;
+  background: white;
+  font:
+    650 14px "Inter Variable",
+    sans-serif;
+}
+@media (min-width: 891px) {
+  .top {
+    gap: clamp(12px, 1.8vw, 30px);
+  }
+  .top nav {
+    gap: clamp(12px, 1.6vw, 26px);
+  }
+  .top .search {
+    min-width: 100px;
+  }
+}
+@media (min-width: 891px) and (max-width: 1310px) {
+  .top nav svg,
+  .top .search kbd {
+    display: none;
+  }
+  .top nav a {
+    font-size: 14px;
+  }
+  .top {
+    gap: 14px;
+  }
+}
+@media (max-width: 890px) {
+  .wrap.top {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    column-gap: 9px;
+  }
+  .top nav {
+    min-width: 0;
+    overflow-x: auto;
+    gap: 14px;
+  }
+  .top nav a {
+    flex: none;
+  }
+}
+@media (max-width: 530px) {
+  .top .search {
+    grid-row: 3;
+    grid-column: 1/-1;
+    max-width: none;
+    width: 100%;
+    margin: 6px auto 12px;
+  }
+  .top .language {
+    grid-column: 3;
+  }
+  .top .profile {
+    grid-column: 4;
+  }
+  .top nav {
+    font-size: 13px;
+  }
+  .top nav a {
+    font-size: 13px;
+  }
+}

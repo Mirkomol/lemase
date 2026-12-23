@@ -1,3 +1,10 @@
+// Stable IDs and version-zero tombstones keep deleted samples deleted.
+const seed = `INSERT OR IGNORE INTO products
+(id,title,category,description,image,price,stock,published,version) VALUES
+('starter-arm','Robot qo‘l qismlari','print','Robot qo‘li uchun 3D printerda chiqarilgan mexanik qismlar.','./prints/arm.webp',125000,5,1,1),
+('starter-car','Robot mashina shassisi','print','G‘ildirakli robot uchun 3D bosma asos.','./prints/car.webp',75000,8,1,1),
+('starter-sonar','HC-SR04','sensor','Ultratovush yordamida masofani o‘lchaydigan modul.','./shop/sonar.svg',25000,15,1,1),
+('starter-temp','DHT11','sensor','Harorat va havo namligini o‘lchaydigan sensor.','./shop/temp.svg',20000,15,1,1)`;
 // Stock is the remaining quantity. Concurrent purchases reserve units by
 // including active order lines in the same SQL statement as the insert.
 const inventory = `WITH reserved AS (
@@ -27,10 +34,16 @@ export async function shop({
       409,
     );
   if (products && method === "GET") {
+    if (
+      !(await db
+        .prepare("SELECT 1 FROM products WHERE id='starter-arm'")
+        .first())
+    )
+      await db.prepare(seed).run();
     const { results } = await db
       .prepare(
         inventory +
-          "SELECT id,title,category,description,image,price,available,published,version FROM catalog WHERE published=1 OR ?=1 ORDER BY title",
+          "SELECT id,title,category,description,image,price,available,published,version FROM catalog WHERE version>0 AND (published=1 OR ?=1) ORDER BY title",
       )
       .bind(+admin)
       .all();
@@ -44,7 +57,11 @@ export async function shop({
     if (method === "DELETE") {
       changed(
         await db
-          .prepare("DELETE FROM products WHERE id=? AND version=?")
+          .prepare(
+            id.startsWith("starter-")
+              ? "UPDATE products SET published=0,version=0,image='' WHERE id=? AND version=?"
+              : "DELETE FROM products WHERE id=? AND version=?",
+          )
           .bind(id, v.version)
           .run(),
       );

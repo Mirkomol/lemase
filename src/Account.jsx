@@ -1,3 +1,4 @@
+/** @jsxImportSource ./i18n */
 import React, { useState, useEffect, useRef } from "react";
 import {
   X,
@@ -292,7 +293,7 @@ export function Account({ data, go, progress }) {
         <>
           <div className="catch" onClick={() => open(false)} />
           <div className="popup user account-menu">
-            <strong>{user.name}</strong>
+            <strong translate="no">{user.name}</strong>
             <small>{user.email}</small>
             <p>
               {user.admin ? "Administrator" : "O‘quvchi"} · {done} ta dars

@@ -1,3 +1,4 @@
+/** @jsxImportSource ./i18n */
 import React, { useState } from "react";
 import { Bookmark, Download, Copy } from "lucide-react";
 export function Save({ p, store }) {

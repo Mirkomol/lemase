@@ -211,9 +211,11 @@ test("Store inventory, orders, cancellation and access", async (t) => {
   };
   await buyer(products, "POST", p, 403);
   await owner(products, "POST", p);
-  const [item] = await anonymous(products);
+  const list = await anonymous(products);
+  assert.equal(list.length, 5);
+  const item = list.find((p) => p.title === "Sensor");
   await owner(products, "PUT", { ...item, previous: 2 });
-  const [current] = await buyer(products);
+  const current = (await buyer(products)).find((p) => p.id === item.id);
   const request = {
     id: crypto.randomUUID(),
     phone: "+998901234567",
@@ -225,11 +227,20 @@ test("Store inventory, orders, cancellation and access", async (t) => {
   assert.equal((await buyer(orders, "POST", request)).total, 48000);
   await buyer(orders, "POST", request);
   await buyer(orders, "POST", { ...request, id: crypto.randomUUID() }, 409);
-  assert.equal((await buyer(products))[0].available, 0);
+  assert.equal(
+    (await buyer(products)).find((p) => p.id === item.id).available,
+    0,
+  );
   assert.equal((await owner(orders)).length, 1);
   await owner(products, "PUT", { ...current, previous: 2 }, 409);
   await owner(orders, "PUT", { id: request.id, status: "cancelled" });
-  assert.equal((await buyer(products))[0].available, 2);
+  assert.equal(
+    (await buyer(products)).find((p) => p.id === item.id).available,
+    2,
+  );
   await owner(products, "DELETE", current);
-  assert.equal((await buyer(products)).length, 0);
+  assert.equal((await buyer(products)).length, 4);
+  const sample = list.find((p) => p.id === "starter-arm");
+  await owner(products, "DELETE", sample);
+  assert.equal((await buyer(products)).length, 3);
 });
