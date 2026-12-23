@@ -1,4 +1,5 @@
 /** @jsxImportSource ./i18n */
+import { optimize } from "./studio";
 import React, { useState, useEffect, useRef } from "react";
 import {
   ShoppingBag,
@@ -299,6 +300,7 @@ export default function Shop({ data, manage = false, q = "" }) {
       if (file) {
         if (file.size > 25 * 1024 * 1024)
           throw Error("Rasm 25 MB dan oshmasin.");
+        file = await optimize(file);
         const f = await api(
           "files?name=" + encodeURIComponent(file.name),
           "POST",
@@ -340,8 +342,8 @@ export default function Shop({ data, manage = false, q = "" }) {
       {manage ? (
         <div className="row shop-title">
           <h1>Do‘kon boshqaruvi</h1>
-          <a href="#admin" className="plain">
-            Admin paneli
+          <a href={user?.admin ? "#admin" : "#shop"} className="plain">
+            {user?.admin ? "Admin paneli" : "Do‘kon"}
           </a>
         </div>
       ) : (

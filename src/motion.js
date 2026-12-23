@@ -195,11 +195,10 @@ export function createMotion(p, g) {
       for (const angle of [-0.42, 0.42]) {
         const pos = grip(1, angle),
           h = pos.y - 0.33;
-        prop(new T.CylinderGeometry(0.83, 0.83, h, 48), 0x344058).position.set(
-          pos.x,
-          h / 2,
-          pos.z,
-        );
+        prop(
+          new T.CylinderGeometry(0.83, 0.83, h - 0.06, 48),
+          0x344058,
+        ).position.set(pos.x, (h - 0.06) / 2, pos.z);
         prop(
           new T.CylinderGeometry(0.85, 0.85, 0.07, 48),
           0xffba24,

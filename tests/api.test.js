@@ -244,3 +244,78 @@ test("Store inventory, orders, cancellation and access", async (t) => {
   await owner(products, "DELETE", sample);
   assert.equal((await buyer(products)).length, 3);
 });
+test("Studio roles, draft copy, translations, versions, ordering and reporting", async (t) => {
+  const { db, client } = setup(t),
+    admin = client(),
+    staff = client(),
+    guest = client();
+  await admin("auth", "POST", person);
+  db.promote(person.email);
+  await staff("auth", "POST", { ...person, email: "staff@example.test" });
+  const id = (await admin("members")).find(
+    (m) => m.email === "staff@example.test",
+  ).id;
+  const assign = (role) => admin("roles", "PUT", { id, role });
+  const items = (await admin("bootstrap")).items.filter(
+    (x) => x.kind === "project",
+  );
+  await assign("teacher");
+  await staff("roles", "PUT", { id, role: "admin" }, 403);
+  await staff("insights", "GET", undefined, 403);
+  await staff("items", "PUT", { ...items[0], published: false }, 403);
+  const draft = {
+    ...items[0],
+    template: items[0].id,
+    published: false,
+    translations: { en: { title: "Demo", "steps.0.1": "Start" } },
+  };
+  const copy = await staff("items", "POST", draft, 201);
+  await staff("items", "PUT", { ...draft, ...copy, published: true }, 403);
+  await assign("editor");
+  const published = await staff("items", "PUT", {
+    ...draft,
+    ...copy,
+    published: true,
+    title: "Version 2",
+  });
+  const older = await staff("history/" + copy.id);
+  assert.equal(older[0].version, 1);
+  assert.equal(older[0].body.translations.en.title, "Demo");
+  await staff("items", "PUT", {
+    ...older[0].body,
+    version: published.version,
+    published: true,
+  });
+  const ids = [copy.id, ...items.map((p) => p.id)];
+  await staff("order", "PUT", { kind: "project", ids: ids.slice(1) }, 409);
+  await staff("order", "PUT", { kind: "project", ids });
+  const first = (await guest("bootstrap")).items[0];
+  assert.equal(first.id, copy.id);
+  assert.equal(first.template, items[0].id);
+  assert.equal(first.title, draft.title);
+  await assign("seller");
+  await staff("items", "DELETE", first, 403);
+  await staff("history/" + copy.id, "GET", undefined, 403);
+  await staff("shop/products");
+  await staff("shop/orders");
+  const stats = await admin("insights");
+  assert.equal(stats.people.users, 2);
+  assert.ok(stats.activity.some((x) => x.action === "PUT /api/order"));
+  await assign("admin");
+  await staff("insights");
+  await assign("student");
+  await staff("insights", "GET", undefined, 403);
+});
+test("GLB reports real geometry and rejects malformed meshes", async (t) => {
+  const { db, client } = setup(t),
+    admin = client();
+  await admin("auth", "POST", person);
+  db.promote(person.email);
+  const bytes = readFileSync("public/models/drone.glb");
+  const result = await admin("files?name=drone.glb", "POST", bytes, 201);
+  assert.equal(result.stats.triangles, 118652);
+  const invalid = Buffer.from(bytes);
+  invalid.write("VEC2", bytes.indexOf("VEC3"));
+  invalid.writeUInt32LE(0, 16);
+  await admin("files?name=invalid.glb", "POST", invalid, 400);
+});

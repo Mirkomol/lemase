@@ -1,4 +1,5 @@
 /** @jsxImportSource ./i18n */
+import { localizedLesson } from "./studio";
 import { lang, t } from "./i18n/translate";
 document.documentElement.lang = lang;
 import React, { useEffect, useState, useRef, lazy, Suspense } from "react";
@@ -42,6 +43,7 @@ import { Save, CodeBlock } from "./LessonControls";
 import { Account, api, useStudy } from "./Account";
 const Admin = lazy(() => import("./Admin"));
 import { IntroList, IntroLesson } from "./Intro";
+import { Practice, Reference, photo } from "./Practice";
 import { PrintLink, PrintDialog } from "./Printing";
 const Viewer = lazy(() => import("./Viewer"));
 const Shop = lazy(() => import("./Shop"));
@@ -58,9 +60,9 @@ const tabs = [
   ["Sxema", CircuitBoard],
   ["Kod", CodeXml],
 ];
-const model = (p) => p.cover || "./models/" + p.id + ".webp";
+const model = (p) => p.cover || "./models/" + (p.template || p.id) + ".webp";
 const count = (p) => p.steps.length;
-const hasModel = (p) => p.glb || !p.id.startsWith("p-");
+const hasModel = (p) => p.glb || p.template || !p.id.startsWith("p-");
 function Meta({ p }) {
   return (
     <div className="meta">
@@ -142,8 +144,8 @@ function Header({ page, q, search, go, progress, data }) {
     <header>
       <div className="wrap top">
         <a href="#home" onClick={() => go("home")} className="brand">
-          <img src="./logo.svg" alt="" />
-          Lemase
+          <span className="brand-symbol" aria-hidden="true" />
+          <span className="brand-word" role="img" aria-label="Lemase" />
         </a>
         <nav>
           {pages.map(([key, label, I]) => (
@@ -607,7 +609,11 @@ function Lesson({ store, p, back, saveProgress }) {
     pick(done ? "" : steps[index][0]);
     toggle(false);
     setTab(0);
-    window.scrollTo(0, 0);
+    if (matchMedia("(max-width:890px)").matches)
+      document
+        .querySelector(".lesson .panel")
+        ?.scrollIntoView({ block: "start" });
+    else window.scrollTo(0, 0);
   };
   return (
     <section className="lesson">
@@ -617,6 +623,17 @@ function Lesson({ store, p, back, saveProgress }) {
       </button>
       <div className="row">
         <h1>{p.title}</h1>
+        <button
+          className="jump-step"
+          onClick={(e) =>
+            e.currentTarget
+              .closest(".lesson")
+              .querySelector(".panel")
+              .scrollIntoView({ block: "start" })
+          }
+        >
+          ↓ {i + 1}/{steps.length}
+        </button>
         <Save store={store} p={p} />
       </div>
       <div className="studio">
@@ -628,6 +645,24 @@ function Lesson({ store, p, back, saveProgress }) {
               <div className="viewport">
                 <Scene p={p} focus={focus} pick={pick} />
               </div>
+              <select
+                className="part-select"
+                aria-label="3D model"
+                value={focus}
+                onChange={(e) => pick(e.target.value)}
+              >
+                <option value="">3D · Hammasi</option>
+                {parts
+                  .filter(
+                    (a, i) =>
+                      a[0] && parts.findIndex((x) => x[0] === a[0]) === i,
+                  )
+                  .map(([k, label]) => (
+                    <option key={k} value={k}>
+                      {partNames[k] || label}
+                    </option>
+                  ))}
+              </select>
               <div className="parts-menu">
                 {[
                   ["", "Hammasi"],
@@ -664,6 +699,12 @@ function Lesson({ store, p, back, saveProgress }) {
                   className={j === tab ? "active" : ""}
                   onClick={() => {
                     setTab(j);
+                    if (j === 1 && matchMedia("(max-width:890px)").matches)
+                      requestAnimationFrame(() =>
+                        document
+                          .querySelector(".lesson .panel")
+                          ?.scrollIntoView({ block: "start" }),
+                      );
                     toggle(false);
                     if (j === 2 && matchMedia("(max-width:890px)").matches)
                       requestAnimationFrame(() =>
@@ -718,7 +759,16 @@ function Lesson({ store, p, back, saveProgress }) {
                   ) : (
                     <>
                       <h3>{title}</h3>
-                      <p>{body}</p>
+                      <div className="step-tasks" key={i}>
+                        {t(body)
+                          .split(/(?<=[.!?])\s+(?=[A-ZА-ЯЁ0-9])/u)
+                          .map((line, j) => (
+                            <label key={j}>
+                              <input type="checkbox" />
+                              <span translate="no">{line}</span>
+                            </label>
+                          ))}
+                      </div>
                       {key && (
                         <button
                           className="plain highlight"
@@ -742,6 +792,19 @@ function Lesson({ store, p, back, saveProgress }) {
                           <p>{check}</p>
                         </div>
                       </div>
+                      {last ? (
+                        <Practice p={p} />
+                      ) : (
+                        i === 0 &&
+                        (!p.id.startsWith("p-") || p.template) && (
+                          <details className="trial">
+                            <summary>
+                              Barcha qadamlar bajarilgach sinang
+                            </summary>
+                            <Practice p={p} />
+                          </details>
+                        )
+                      )}
                     </>
                   )}
                   <div className="row step-buttons">
@@ -767,7 +830,7 @@ function Lesson({ store, p, back, saveProgress }) {
               <>
                 <h3>Kerakli detallar</h3>
                 <p>Qismni modelda ko‘rish uchun nomini tanlang.</p>
-                {parts.map(([k, n, num]) => (
+                {parts.map(([k, n, num], idx) => (
                   <button
                     className={"part " + (focus === k ? "active" : "")}
                     key={n}
@@ -778,11 +841,21 @@ function Lesson({ store, p, back, saveProgress }) {
                         .scrollIntoView({ block: "nearest" });
                     }}
                   >
-                    <Box />
+                    {photo(p, idx) ? (
+                      <img
+                        className="part-photo"
+                        src={photo(p, idx)}
+                        loading="lazy"
+                        alt={n}
+                      />
+                    ) : (
+                      <Box />
+                    )}
                     <span>{n}</span>
                     <b>{num} dona</b>
                   </button>
                 ))}
+                <Reference p={p} />
                 <p>
                   Shuningdek, ulash simlari, mos mahkamlagichlar, USB kabel,
                   otvyortka va multimetr tayyorlang.
@@ -813,12 +886,32 @@ function Lesson({ store, p, back, saveProgress }) {
     </section>
   );
 }
+function Preview({ p, close }) {
+  const [progress, update] = useState({}),
+    [selected, print] = useState(null);
+  const Page = p.kind === "intro" ? IntroLesson : Lesson;
+  return (
+    <div className="wrap preview-body">
+      <Page
+        p={p}
+        back={close}
+        store={{ progress, saved: [], toggle: () => {}, print, go: close }}
+        saveProgress={(id, v) => update({ [id]: v })}
+      />
+      {selected && <PrintDialog p={selected} close={() => print(null)} />}
+    </div>
+  );
+}
 function App({ data, reload }) {
   const { saved, setSaved, progress, setProgress, warning } = useStudy(data);
-  const projects = data.items.filter(
+  const translated = React.useMemo(
+    () => data.items.map((p) => localizedLesson(p, lang)),
+    [data.items],
+  );
+  const projects = translated.filter(
       (p) => p.published && p.kind === "project",
     ),
-    introductions = data.items.filter((p) => p.published && p.kind === "intro");
+    introductions = translated.filter((p) => p.published && p.kind === "intro");
 
   const [route, routeTo] = useState(location.hash.slice(1) || "home"),
     [board, setBoard] = useState(""),
@@ -893,14 +986,16 @@ function App({ data, reload }) {
       {warning}
       <main className="wrap">
         {page === "shop" ||
-        (page === "admin" && id === "shop" && data.user?.admin) ? (
+        (page === "admin" &&
+          (data.user?.role === "seller" ||
+            (id === "shop" && data.user?.admin))) ? (
           <Suspense fallback={<p>Yuklanmoqda…</p>}>
             <Shop key={page} data={data} manage={page === "admin"} q={q} />
           </Suspense>
         ) : page === "admin" ? (
-          data.user?.admin ? (
+          ["teacher", "admin", "editor"].includes(data.user?.role) ? (
             <Suspense fallback={<p>Yuklanmoqda…</p>}>
-              <Admin {...{ data, reload, go }} />
+              <Admin {...{ data, reload, go, Preview }} />
             </Suspense>
           ) : (
             <div className="blank">

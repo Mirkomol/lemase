@@ -214,7 +214,7 @@ export default function Viewer({ p, focus, pick, full }) {
         }
       });
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(
-      p.glb || "./models/" + p.id + ".glb",
+      p.glb || "./models/" + (p.template || p.id) + ".glb",
       (g) => {
         if (stopped) {
           dispose(g.scene);
@@ -253,7 +253,7 @@ export default function Viewer({ p, focus, pick, full }) {
           };
           diff.multiplyScalar(0.14 / root.scale.x);
           diff.y +=
-            (p.id === "drone" && obj.name === "power"
+            ((p.template || p.id) === "drone" && obj.name === "power"
               ? 0.18
               : offset[obj.name] || 0) * size;
           if (obj.name === "camera" || obj.name === "display")
@@ -263,7 +263,7 @@ export default function Viewer({ p, focus, pick, full }) {
             if (o.isMesh) o.material = o.material.clone();
           });
         });
-        ops.current.motion = createMotion(p, g);
+        ops.current.motion = createMotion({ ...p, id: p.template || p.id }, g);
         bounds();
         style();
         set(true);
@@ -306,7 +306,7 @@ export default function Viewer({ p, focus, pick, full }) {
       renderer.forceContextLoss();
       canvas.remove();
     };
-  }, [p.id, p.glb, p.view[0], p.view[1]]);
+  }, [p.template || p.id, p.glb, p.view[0], p.view[1]]);
   useEffect(() => ops.current.style?.(), [focus, explode]);
   return (
     <div
@@ -318,7 +318,7 @@ export default function Viewer({ p, focus, pick, full }) {
         <>
           <img
             className="poster"
-            src={p.cover || "./models/" + p.id + ".webp"}
+            src={p.cover || "./models/" + (p.template || p.id) + ".webp"}
             alt={p.title}
           />
           <small>
@@ -333,7 +333,7 @@ export default function Viewer({ p, focus, pick, full }) {
           <button className="see3d badge" onClick={() => pick("")}>
             <Box />
             {focus
-              ? (p.id === "bot" && focus === "sensor"
+              ? ((p.template || p.id) === "bot" && focus === "sensor"
                   ? "Yuz paneli"
                   : partNames[focus] || focus) + " ×"
               : "3D model"}

@@ -1,3 +1,5 @@
+import { assets } from "../src/partPhotos.js";
+import { studio, geometry } from "./studio.js";
 import { shop } from "./shop.js";
 import { projects } from "../src/projects.js";
 import { lessons } from "../src/lessons.js";
@@ -7,6 +9,7 @@ const originals = [
   ...projects.map((p) => ({
     ...p,
     ...lessons[p.id],
+    photos: assets[p.id],
     kind: "project",
     published: true,
     featured: ["drone", "arm", "car"].includes(p.id),
@@ -77,19 +80,27 @@ async function catalog(db) {
   for (const row of results) {
     if (row.body)
       items.set(row.id, {
+        photos: assets[row.id],
         ...JSON.parse(row.body),
         version: row.version,
         updated: row.updated,
       });
     else items.delete(row.id);
   }
-  return [...items.values()];
+  const ranks = new Map();
+  for (const row of (await db.prepare("SELECT * FROM ordering").all()).results)
+    JSON.parse(row.ids).forEach((id, i) => ranks.set(id, i));
+  return [...items.values()].sort(
+    (a, b) => (ranks.get(a.id) ?? 1e8) - (ranks.get(b.id) ?? 1e8),
+  );
 }
 function clean(record) {
   const { kind, id } = record;
   const intro = kind === "intro";
   requireOk(intro || kind === "project");
-  const seed = originals.find((p) => p.id === id);
+  const seed = originals.find(
+    (p) => p.id === id || (p.id === record.template && p.kind === kind),
+  );
   const p = { id, kind, published: record.published === true };
   const str = (v, required = false, n = 6000) => {
     requireOk(
@@ -133,6 +144,7 @@ function clean(record) {
       p[key] = v;
     }
   };
+  if (seed && seed.id !== id) p.template = seed.id;
   p.title = str(record.title, true, 120);
   p.board = str(record.board, true, 64);
   p.time = num(record.time, 1, 10000);
@@ -194,9 +206,33 @@ function clean(record) {
     p.steps = tuples("steps", [opt, text, text, opt], 1);
     p.wires = tuples("wires", [text, text, text]);
     p.parts = tuples("parts", [opt, text, (v) => num(v, 1, 10000)]);
+    p.photos = p.parts.map((_, i) => {
+      const key = record.photos?.[i];
+      if (!key) return null;
+      requireOk(
+        typeof key === "string" &&
+          (Object.values(assets).flat().includes(key) ||
+            /^\/api\/files\/[0-9a-f-]{36}\.(jpg|webp|png)$/.test(key)),
+        "Rasmni tekshiring.",
+      );
+      return key;
+    });
     file("glb", ["glb"]);
     file("print", ["stl", "zip"]);
     if (p.published && !seed) requireOk(p.cover, "Loyiha muqovasini yuklang.");
+  }
+  p.translations = {};
+  for (const lang of ["ru", "en"]) {
+    const fields = record.translations?.[lang] || {};
+    p.translations[lang] = {};
+    for (const [key, value] of Object.entries(fields)) {
+      requireOk(
+        /^(title|board|desc|safety|setup|project|summary|about|goal|needs|tool|run|logic|test|fix|steps|wires|parts)(\.\d+){0,2}$/.test(
+          key,
+        ),
+      );
+      if (value) p.translations[lang][key] = str(value, true, 6000);
+    }
   }
   return p;
 }
@@ -235,7 +271,7 @@ function checkFile(bytes, ext) {
     "Fayl formati noto‘g‘ri. GLB rasmlari va resurslari ichiga joylangan bo‘lishi kerak.",
   );
 }
-async function api(req, env, authenticate) {
+async function api(req, env, authenticate, trace) {
   const db = env.DB,
     url = new URL(req.url),
     path = url.pathname,
@@ -251,24 +287,62 @@ async function api(req, env, authenticate) {
     );
   }
   const actor = await authenticate(req);
-  const admin = role(actor, env);
-  if (path.startsWith("/api/shop/"))
-    return shop({
-      db,
-      actor,
-      admin,
-      method,
-      path,
-      input: method === "GET" ? {} : await body(req),
-      check: requireOk,
-      json,
-    });
   const profile =
     actor &&
     (await db
       .prepare("SELECT * FROM members WHERE id=?")
       .bind(actor.id)
       .first());
+  const owner = role(actor, env),
+    access = owner ? "admin" : profile?.role || "student",
+    admin = access === "admin",
+    editor = admin || access === "editor",
+    author = editor || access === "teacher",
+    seller = admin || access === "seller";
+  const target = async () => {
+    if (!req.body || method === "GET" || path === "/api/files") return {};
+    return body(req.clone());
+  };
+  if (
+    actor &&
+    access !== "student" &&
+    method !== "GET" &&
+    !["/api/study", "/api/profile", "/api/auth"].includes(path)
+  ) {
+    const obj = await target();
+    trace.actor = actor.email;
+    trace.target =
+      String(
+        obj.id || obj.kind || obj.name || url.searchParams.get("name") || "",
+      ).slice(0, 150) +
+      " " +
+      String(obj.title || obj.role || obj.status || "").slice(0, 130);
+  }
+  if (/^\/api\/(order|roles|history|insights)(\/|$)/.test(path))
+    return studio({
+      db,
+      path,
+      method,
+      actor,
+      admin,
+      editor,
+      check: requireOk,
+      input: method === "GET" ? {} : await body(req),
+      json,
+      catalog,
+    });
+
+  if (path.startsWith("/api/shop/"))
+    return shop({
+      db,
+      actor,
+      admin: seller,
+      method,
+      path,
+      input: method === "GET" ? {} : await body(req),
+      check: requireOk,
+      json,
+    });
   if (path === "/api/bootstrap" && method === "GET") {
     const pending =
       actor && !profile && !actor.local
@@ -292,10 +366,12 @@ async function api(req, env, authenticate) {
             email: actor.email,
             registered: !!profile,
             admin,
+            role: access,
+            owner,
           }
         : null,
       state: profile ? JSON.parse(profile.state) : null,
-      items: items.filter((p) => admin || p.published),
+      items: items.filter((p) => author || p.published),
     });
   }
   if (path === "/api/profile" && method === "POST") {
@@ -349,12 +425,12 @@ async function api(req, env, authenticate) {
       .bind(file[1])
       .first();
     requireOk(entry, "Fayl topilmadi.", 404);
-    if (!admin) {
+    if (!author && !seller) {
       const used = await db
         .prepare(
-          "SELECT 1 FROM products WHERE published=1 AND image=? UNION ALL SELECT 1 FROM materials WHERE body IS NOT NULL AND json_extract(body,'$.published')=1 AND ? IN (json_extract(body,'$.glb'),json_extract(body,'$.cover'),json_extract(body,'$.print')) LIMIT 1",
+          "SELECT 1 FROM products WHERE published=1 AND image=? UNION ALL SELECT 1 FROM materials WHERE body IS NOT NULL AND json_extract(body,'$.published')=1 AND ? IN (json_extract(body,'$.glb'),json_extract(body,'$.cover'),json_extract(body,'$.print')) UNION ALL SELECT 1 FROM materials m,json_each(m.body,'$.photos') x WHERE json_extract(m.body,'$.published')=1 AND x.value=? LIMIT 1",
         )
-        .bind(path, path)
+        .bind(path, path, path)
         .first();
       requireOk(used, "Fayl topilmadi.", 404);
     }
@@ -369,7 +445,17 @@ async function api(req, env, authenticate) {
       },
     });
   }
-  requireOk(admin, "Faqat administrator uchun.", 403);
+  const media = path === "/api/files" || file;
+  requireOk(
+    admin ||
+      (author && path === "/api/items") ||
+      (media &&
+        (editor ||
+          (author && path === "/api/files") ||
+          (seller && path === "/api/files" && method === "POST"))),
+    "Faqat administrator uchun.",
+    403,
+  );
   if (path === "/api/files" && method === "GET") {
     return json(
       (await db.prepare("SELECT * FROM media ORDER BY created DESC").all())
@@ -389,6 +475,18 @@ async function api(req, env, authenticate) {
     );
     const data = await payload(req, 25 * 1024 * 1024);
     checkFile(data, ext);
+    let stats;
+    if (ext === "glb") {
+      try {
+        stats = geometry(data);
+      } catch {
+        requireOk(
+          false,
+          "GLB geometriyasi yaroqsiz yoki 500 000 uchburchakdan ko‘p.",
+        );
+      }
+    }
+
     const id = crypto.randomUUID() + "." + ext,
       created = Date.now();
     await env.BUCKET.put(id, data);
@@ -396,7 +494,7 @@ async function api(req, env, authenticate) {
       .prepare("INSERT INTO media VALUES(?,?,?,?)")
       .bind(id, name, data.byteLength, created)
       .run();
-    return json({ id, name, bytes: data.byteLength, created }, 201);
+    return json({ id, name, bytes: data.byteLength, created, stats }, 201);
   }
   if (file && method === "PUT") {
     const { name } = await body(req);
@@ -414,13 +512,13 @@ async function api(req, env, authenticate) {
   if (file && method === "DELETE") {
     const out = await db
       .prepare(
-        "DELETE FROM media WHERE id=? AND NOT EXISTS (SELECT 1 FROM materials WHERE instr(body,?)>0) AND NOT EXISTS (SELECT 1 FROM products WHERE image=?)",
+        "DELETE FROM media WHERE id=? AND NOT EXISTS (SELECT 1 FROM materials WHERE instr(body,?)>0) AND NOT EXISTS (SELECT 1 FROM products WHERE image=?) AND NOT EXISTS (SELECT 1 FROM revisions r JOIN materials m ON r.item=m.id WHERE m.body IS NOT NULL AND instr(r.body,?)>0)",
       )
-      .bind(file[1], path, path)
+      .bind(file[1], path, path, path)
       .run();
     requireOk(
       out.meta.changes,
-      "Fayl darsga biriktirilgan yoki allaqachon o‘chirilgan.",
+      "Fayl darsga yoki uning versiyasiga biriktirilgan yoki allaqachon o‘chirilgan.",
       409,
     );
     await env.BUCKET.delete(file[1]);
@@ -431,7 +529,7 @@ async function api(req, env, authenticate) {
       (
         await db
           .prepare(
-            "SELECT id,name,email,joined FROM members ORDER BY joined DESC",
+            "SELECT id,name,email,joined,role FROM members ORDER BY joined DESC",
           )
           .all()
       ).results,
@@ -486,6 +584,12 @@ async function api(req, env, authenticate) {
       conflict,
       409,
     );
+    requireOk(
+      editor ||
+        (!input.published && !existing?.published && method !== "DELETE"),
+      "O‘qituvchi faqat qoralama saqlaydi.",
+      403,
+    );
     const item =
       method === "DELETE"
         ? null
@@ -493,8 +597,16 @@ async function api(req, env, authenticate) {
     const refs = ["cover", "glb", "print"]
       .map((k) => item?.[k]?.slice(assetPath.length))
       .filter(Boolean);
+    for (const image of item?.photos || [])
+      if (image?.startsWith(assetPath))
+        refs.push(image.slice(assetPath.length));
     const version = create ? 0 : existing.version;
     const data = item ? JSON.stringify(item) : null;
+    if (existing)
+      await db
+        .prepare("INSERT OR IGNORE INTO revisions VALUES(?,?,?,?)")
+        .bind(id, version, Date.now(), JSON.stringify(existing))
+        .run();
     const out = await db
       .prepare(
         `INSERT INTO materials(id,version,updated,body)
@@ -510,7 +622,20 @@ async function api(req, env, authenticate) {
 }
 export async function handle(req, env, authenticate) {
   try {
-    return await api(req, env, authenticate);
+    const trace = {};
+    const res = await api(req, env, authenticate, trace);
+    if (res.ok && trace.actor)
+      await env.DB.prepare(
+        "INSERT INTO activity(stamp,actor,action,target) VALUES(?,?,?,?)",
+      )
+        .bind(
+          Date.now(),
+          trace.actor,
+          req.method + " " + new URL(req.url).pathname,
+          trace.target,
+        )
+        .run();
+    return res;
   } catch (error) {
     if (error instanceof Response) return error;
     console.error("Lemase API", error.message);

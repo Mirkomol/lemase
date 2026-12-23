@@ -1713,3 +1713,297 @@ dialog::backdrop {
     font-size: 13px;
   }
 }
+
+.brand {
+  gap: 4px;
+  flex-shrink: 0;
+}
+.brand-symbol,
+.brand-word {
+  display: block;
+  background: url("/lemase.jpg") no-repeat;
+  flex: none;
+}
+.brand-symbol {
+  width: 61px;
+  height: 48px;
+  background-size: 171px 90px;
+  background-position: -55px -6px;
+}
+.brand-word {
+  width: 106px;
+  height: 27px;
+  background-size: 226px 119px;
+  background-position: -60px -70px;
+}
+.part-select,
+.jump-step {
+  display: none;
+}
+.part .part-photo,
+.references img {
+  width: 78px;
+  height: 61px;
+  object-fit: cover;
+  border-radius: 11px;
+}
+.part:has(.part-photo) {
+  min-height: 84px;
+  height: auto;
+}
+.references {
+  color: var(--sub);
+  line-height: 1.45;
+  font-size: 14px;
+  margin: 14px 0;
+}
+.references > div {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.references figure {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+}
+.references a,
+.practice a {
+  color: var(--accent);
+  font-weight: 600;
+}
+.practice {
+  background: #f2efff;
+  border-radius: 16px;
+  padding: 16px;
+  margin: 18px 0;
+  font-size: 14px;
+}
+.practice strong,
+.practice a {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  color: #5332ce;
+}
+.practice p {
+  margin: 10px 0 !important;
+  line-height: 1.55;
+}
+@media (max-width: 1250px) {
+  .brand-symbol {
+    width: 50px;
+    height: 40px;
+    background-size: 143px 75px;
+    background-position: -46px -5px;
+  }
+  .brand-word {
+    width: 87px;
+    height: 22px;
+    background-size: 186px 98px;
+    background-position: -49px -58px;
+  }
+}
+@media (max-width: 890px) {
+  body {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  .wrap.top nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+    background: white;
+    border-top: 1px solid var(--line);
+    height: auto;
+    padding: 4px 2px calc(5px + env(safe-area-inset-bottom));
+    gap: 0;
+    overflow: visible;
+    box-shadow: 0 -3px 16px #2016500b;
+  }
+  .wrap.top nav a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 58px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: clamp(10px, 2.7vw, 12px);
+    line-height: 1.1;
+    text-align: center;
+  }
+  .wrap.top nav svg {
+    display: block;
+    width: 21px;
+    height: 21px;
+    flex: none;
+  }
+  .wrap.top nav a.active {
+    background: #f2efff;
+    border-radius: 13px;
+  }
+  .wrap.top nav a.active:after {
+    display: none;
+  }
+
+  .lesson .studio {
+    gap: 10px;
+  }
+  .lesson .visual {
+    display: contents;
+  }
+  .lesson .print-link {
+    order: 4;
+    width: 100%;
+    margin-top: 0;
+  }
+  .lesson .parts-menu {
+    display: none;
+  }
+  .part-select,
+  .jump-step {
+    display: block;
+    color: #5139bc;
+    background: #f4f1ff;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    min-height: 42px;
+    max-width: 100%;
+  }
+  .jump-step {
+    margin-left: auto;
+    flex: none;
+  }
+  .lesson > .row {
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .lesson > .plain {
+    margin-bottom: 6px;
+    min-height: 36px;
+  }
+  .lesson .viewport {
+    width: 100%;
+    height: clamp(274px, 55vw, 380px);
+  }
+  .lesson .viewport:has(.motion-panel) {
+    height: clamp(352px, calc(55vw + 78px), 458px);
+  }
+  .lesson .panel {
+    scroll-margin-top: 8px;
+  }
+  .viewer .tools button,
+  .lesson .icon {
+    width: 42px;
+    height: 42px;
+  }
+  .viewer .motion-panel button {
+    min-width: 40px;
+    height: 40px;
+  }
+  .viewer .motion-panel input {
+    width: 0;
+    height: 38px;
+  }
+  .viewer .motion-start,
+  .viewer .see3d:not(.badge) {
+    min-height: 42px;
+  }
+  .lesson .tabs button {
+    height: 51px;
+  }
+  body:has(.viewer.large) .wrap.top nav {
+    display: none;
+  }
+}
+@media (max-width: 530px) {
+  .wrap.top .search {
+    grid-row: 2;
+  }
+  body:has(main > .lesson) .wrap.top .search {
+    display: none;
+  }
+  .wrap.top {
+    padding: 8px 0;
+    row-gap: 4px;
+  }
+  .wrap.top .language,
+  .wrap.top .login {
+    min-height: 40px;
+  }
+  .lesson h1 {
+    font-size: clamp(21px, 5.6vw, 28px);
+  }
+}
+@media (max-width: 365px) {
+  .brand-symbol {
+    width: 41px;
+    height: 32px;
+    background-size: 114px 60px;
+    background-position: -37px -4px;
+  }
+  .brand-word {
+    width: 70px;
+    height: 17px;
+    background-size: 149px 78px;
+    background-position: -39px -46px;
+  }
+}
+.step-tasks {
+  display: grid;
+  gap: 8px;
+  margin: 15px 0;
+}
+.step-tasks label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f6f6fb;
+  line-height: 1.52;
+  cursor: pointer;
+  font-size: 15px;
+}
+.step-tasks input {
+  accent-color: var(--accent);
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0;
+}
+.step-tasks label:has(:checked) {
+  background: #e9f8f2;
+  color: #196548;
+}
+@media (max-width: 530px) {
+  .step-tasks label {
+    font-size: 14px;
+  }
+  .part .part-photo {
+    width: 62px;
+    height: 52px;
+  }
+  .content .part {
+    gap: 8px;
+  }
+}
+.trial {
+  font-size: 14px;
+  color: var(--accent);
+  margin-top: 16px;
+}
+.trial summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.trial p {
+  color: #35344c;
+}

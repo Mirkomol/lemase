@@ -28,6 +28,10 @@ import {
   MousePointerClick,
   Paperclip,
 } from "lucide-react";
+import { photo } from "./Practice";
+import { Tools, Window, Insights } from "./Studio";
+import { roles, optimize } from "./studio";
+import { Copy, History, GripVertical } from "lucide-react";
 import { api } from "./Account";
 import { boards, levels } from "./projects";
 import "./admin.css";
@@ -47,8 +51,8 @@ const pic = (p) =>
   p.cover ||
   (p.file
     ? "./boards/" + p.file
-    : p.id && !p.id.startsWith("p-")
-      ? "./models/" + p.id + ".webp"
+    : p.template || (p.id && !p.id.startsWith("p-"))
+      ? "./models/" + (p.template || p.id) + ".webp"
       : null);
 const empty = (kind) => ({
   kind,
@@ -140,12 +144,21 @@ function Asset({ p, field, label, set, files, upload, busy }) {
     </div>
   );
 }
-function Rows({ rows, change, labels, blank, title, minimum = 0, active }) {
+function Rows({
+  extra,
+  rows,
+  change,
+  labels,
+  blank,
+  title,
+  minimum = 0,
+  active,
+}) {
   const [selected, select] = active || [null, () => {}];
   function swap(i, k) {
     const copy = rows.slice();
     [copy[i], copy[k]] = [copy[k], copy[i]];
-    change(copy);
+    change(copy, [i, k]);
     select(k);
   }
   return (
@@ -185,7 +198,10 @@ function Rows({ rows, change, labels, blank, title, minimum = 0, active }) {
                 title="Qatorni o‘chirish"
                 disabled={rows.length <= minimum}
                 onClick={() => {
-                  change(rows.filter((_, j) => i !== j));
+                  change(
+                    rows.filter((_, j) => i !== j),
+                    [i],
+                  );
                   select(0);
                 }}
               >
@@ -194,6 +210,7 @@ function Rows({ rows, change, labels, blank, title, minimum = 0, active }) {
             </div>
           </div>
           <div className="fields">
+            {extra?.(i)}
             {labels.map(([name, type], j) => {
               const Input = type === "long" ? "textarea" : "input";
               return (
@@ -250,11 +267,76 @@ function Rows({ rows, change, labels, blank, title, minimum = 0, active }) {
     </div>
   );
 }
-function Editor({ initial, files, upload, busy, save, cancel, error }) {
+function Editor({
+  Preview,
+  teacher,
+  report,
+  initial,
+  files,
+  upload,
+  busy,
+  save,
+  cancel,
+  error,
+}) {
   const [p, update] = useState(initial),
     active = useState(0);
   const intro = p.kind === "intro";
-  const set = (k, v) => update((old) => ({ ...old, [k]: v }));
+  const set = (k, v, move) =>
+    update((old) => {
+      const next = { ...old, [k]: v };
+      if (move) {
+        const [i, j] = move;
+        const reorder = (arr) => {
+          if (j === undefined) arr.splice(i, 1);
+          else [arr[i], arr[j]] = [arr[j], arr[i]];
+          return arr;
+        };
+        if (k === "parts" && old.photos)
+          next.photos = reorder(old.parts.map((_, n) => old.photos[n] || null));
+        next.translations = {};
+        for (const [language, fields] of Object.entries(
+          old.translations || {},
+        )) {
+          const keys = reorder(old[k].map((_, n) => n));
+          const out = {};
+          for (const [key, value] of Object.entries(fields)) {
+            const pieces = key.split(".");
+            if (pieces[0] === k) {
+              pieces[1] = keys.indexOf(Number(pieces[1]));
+              if (pieces[1] < 0) continue;
+            }
+            out[pieces.join(".")] = value;
+          }
+          next.translations[language] = out;
+        }
+      }
+      return next;
+    });
+  function partImage(i) {
+    const attach = (path) =>
+      update((old) => ({
+        ...old,
+        photos: old.parts.map((_, n) =>
+          i === n ? path : old.photos?.[n] || null,
+        ),
+      }));
+    return (
+      <div className="wide studio-tools">
+        {photo(p, i) && <img width="74" src={photo(p, i)} alt="" />}
+        <UploadButton
+          types={choices.cover}
+          busy={busy}
+          upload={(f) => upload(f, attach)}
+        />
+        {photo(p, i) && (
+          <button type="button" onClick={() => attach(null)}>
+            ×
+          </button>
+        )}
+      </div>
+    );
+  }
   const field = (k, name, type = "text", required = false) => {
     const Input = type === "textarea" ? "textarea" : "input";
     return (
@@ -291,7 +373,8 @@ function Editor({ initial, files, upload, busy, save, cancel, error }) {
     <Rows
       {...{ title, labels, blank, minimum }}
       rows={p[key]}
-      change={(v) => set(key, v)}
+      extra={key === "parts" ? partImage : null}
+      change={(v, m) => set(key, v, m)}
     />
   );
   const source = pic(p);
@@ -352,7 +435,7 @@ function Editor({ initial, files, upload, busy, save, cancel, error }) {
           >
             Bekor qilish
           </button>
-          {toggle("published", "Nashr qilish")}
+          {!teacher && toggle("published", "Nashr qilish")}
           <button className="primary" disabled={busy}>
             <Save />
             {busy ? "Kuting…" : "Saqlash"}
@@ -360,6 +443,8 @@ function Editor({ initial, files, upload, busy, save, cancel, error }) {
         </div>
         {error && <p role="alert">{error}</p>}
       </div>
+      {report && <p role="status">{report}</p>}
+      <Tools {...{ p, set, Preview }} />
       <div className="edit-grid">
         <div>
           <section>
@@ -445,7 +530,7 @@ function Editor({ initial, files, upload, busy, save, cancel, error }) {
                   title="Belgi"
                   active={active}
                   rows={p.parts}
-                  change={(v) => set("parts", v)}
+                  change={(v, m) => set("parts", v, m)}
                   labels={[
                     ["X (%)", "pct"],
                     ["Y (%)", "pct"],
@@ -468,7 +553,7 @@ function Editor({ initial, files, upload, busy, save, cancel, error }) {
                 </div>
                 <Rows
                   rows={p.setup.map((v) => [v])}
-                  change={(v) => set("setup", v.flat())}
+                  change={(v, m) => set("setup", v.flat(), m)}
                   title="Qadam"
                   labels={[["Ko‘rsatma", "long"]]}
                   blank={[""]}
@@ -605,7 +690,42 @@ function Editor({ initial, files, upload, busy, save, cancel, error }) {
     </form>
   );
 }
-export default function Admin({ data, reload, go }) {
+export default function Admin({ data, reload, go, Preview }) {
+  const { admin, role } = data.user,
+    teacher = role === "teacher";
+  const [history, showHistory] = useState(null),
+    [insights, showStats] = useState(false);
+  const drag = React.useRef();
+  function move(id, to) {
+    const ids = lists[tab].map((p) => p.id),
+      from = ids.indexOf(id);
+    if (
+      search ||
+      teacher ||
+      from < 0 ||
+      to < 0 ||
+      to >= ids.length ||
+      from === to
+    )
+      return;
+    ids.splice(to, 0, ids.splice(from, 1)[0]);
+    run(async () => {
+      await api("order", "PUT", { kind: tab, ids });
+      await reload();
+      notify("Tartib saqlandi");
+    });
+  }
+  const duplicate = (p) =>
+    change({
+      ...p,
+      id: undefined,
+      template: p.template || (!p.id.startsWith("p-") ? p.id : undefined),
+      version: 0,
+      title: p.title.slice(0, 107) + " · Nusxa",
+      published: false,
+      featured: false,
+    });
+
   const [member, editMember] = useState(null);
   const [tab, select] = useState("project"),
     [draft, edit] = useState(null),
@@ -616,7 +736,7 @@ export default function Admin({ data, reload, go }) {
     [error, fail] = useState(""),
     [notice, notify] = useState("");
   useEffect(() => {
-    Promise.all([api("files"), api("members")])
+    Promise.all([api("files"), admin ? api("members") : []])
       .then(([f, m]) => {
         setFiles(f);
         setMembers(m);
@@ -674,6 +794,8 @@ export default function Admin({ data, reload, go }) {
     run(async () => {
       if (file.size > 25 * 1024 * 1024)
         throw Error("Fayl 25 MB dan oshmasligi kerak.");
+      const original = file.size;
+      file = await optimize(file);
       const f = await api(
         "files?name=" + encodeURIComponent(file.name),
         "POST",
@@ -681,10 +803,56 @@ export default function Admin({ data, reload, go }) {
       );
       setFiles((prev) => [f, ...prev]);
       if (attach) attach(url(f));
-      else notify("Fayl yuklandi");
+      notify(
+        [
+          t("Fayl yuklandi"),
+          mediaSize({ bytes: original }) + " → " + mediaSize(f),
+          f.stats &&
+            f.stats.triangles +
+              " △ · " +
+              f.stats.vertices +
+              " vertices" +
+              (f.stats.triangles > 100000 ? " · ⚠ Mobile" : ""),
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      );
     });
   return (
     <div className="admin">
+      {insights && (
+        <Window title="Analitika va tarix" close={() => showStats(false)}>
+          <Insights />
+        </Window>
+      )}
+      {history && (
+        <Window title={history.p.title} close={() => showHistory(null)}>
+          <div className="inventory">
+            {!history.rows.length && <p>Hozircha bo‘sh</p>}
+            {history.rows.map((r) => (
+              <div className="inventory-item" key={r.version}>
+                <div className="item-name">
+                  v{r.version} · {r.body.title}
+                  <small>{new Date(r.saved).toLocaleString(lang)}</small>
+                </div>
+                <button
+                  className="plain"
+                  onClick={() => {
+                    change({
+                      ...r.body,
+                      version: history.p.version,
+                      published: history.p.published,
+                    });
+                    showHistory(null);
+                  }}
+                >
+                  Tahrirga qaytarish
+                </button>
+              </div>
+            ))}
+          </div>
+        </Window>
+      )}
       {member && (
         <ProfileForm
           member={member}
@@ -704,6 +872,9 @@ export default function Admin({ data, reload, go }) {
         <Editor
           {...{
             initial: draft,
+            Preview,
+            teacher,
+            report: notice,
             files,
             upload,
             busy,
@@ -721,33 +892,42 @@ export default function Admin({ data, reload, go }) {
             </div>
             <div className="row" style={{ flexWrap: "wrap" }}>
               <h1 style={{ color: "#181b30" }}>Boshqaruv paneli</h1>
-              <a className="primary" href="#admin/shop">
-                <Package />
-                Do‘kon va buyurtmalar
-              </a>
+              {admin && (
+                <button className="plain" onClick={() => showStats(true)}>
+                  Analitika va tarix
+                </button>
+              )}
+              {admin && (
+                <a className="primary" href="#admin/shop">
+                  <Package />
+                  Do‘kon va buyurtmalar
+                </a>
+              )}
             </div>
           </div>
           <div className="admin-tabs">
-            {tabs.map(([key, label, Icon]) => (
-              <button
-                key={key}
-                aria-pressed={key === tab}
-                onClick={() => {
-                  select(key);
-                  query("");
-                  fail("");
-                  notify("");
-                }}
-              >
-                <span>
-                  <Icon />
-                </span>
-                <div>
-                  {label}
-                  <strong>{lists[key].length}</strong>
-                </div>
-              </button>
-            ))}
+            {tabs
+              .filter(([k]) => admin || k !== "members")
+              .map(([key, label, Icon]) => (
+                <button
+                  key={key}
+                  aria-pressed={key === tab}
+                  onClick={() => {
+                    select(key);
+                    query("");
+                    fail("");
+                    notify("");
+                  }}
+                >
+                  <span>
+                    <Icon />
+                  </span>
+                  <div>
+                    {label}
+                    <strong>{lists[key].length}</strong>
+                  </div>
+                </button>
+              ))}
           </div>
           <section className="inventory">
             <div className="inventory-bar">
@@ -788,9 +968,49 @@ export default function Admin({ data, reload, go }) {
                 {search ? "Hech narsa topilmadi" : "Hozircha bo‘sh"}
               </div>
             )}
-            {list.map((p) =>
+            {list.map((p, index) =>
               content ? (
-                <div className="inventory-item" key={p.id}>
+                <div
+                  className="inventory-item sortable"
+                  key={p.id}
+                  draggable={!teacher && !search && !busy}
+                  onDragStart={(e) => {
+                    drag.current = p.id;
+                    e.dataTransfer.setData("text/plain", p.id);
+                  }}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    e.currentTarget.classList.add("dragover");
+                  }}
+                  onDragLeave={(e) =>
+                    e.currentTarget.classList.remove("dragover")
+                  }
+                  onDragEnd={() => (drag.current = null)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    e.currentTarget.classList.remove("dragover");
+                    move(drag.current, index);
+                  }}
+                >
+                  {!teacher && !search && (
+                    <div className="sort-grip">
+                      <GripVertical />
+                      <button
+                        title="Yuqoriga"
+                        disabled={!index}
+                        onClick={() => move(p.id, index - 1)}
+                      >
+                        ↑
+                      </button>
+                      <button
+                        title="Pastga"
+                        disabled={index === list.length - 1}
+                        onClick={() => move(p.id, index + 1)}
+                      >
+                        ↓
+                      </button>
+                    </div>
+                  )}
                   <div
                     className="preview-tile"
                     style={{ background: p.color || p.tint }}
@@ -798,7 +1018,13 @@ export default function Admin({ data, reload, go }) {
                     {pic(p) ? <img src={pic(p)} alt="" /> : <Image />}
                   </div>
                   <div className="item-name">
-                    <button onClick={() => change(p)}>{p.title}</button>
+                    <button
+                      onClick={() =>
+                        teacher && p.published ? duplicate(p) : change(p)
+                      }
+                    >
+                      {p.title}
+                    </button>
                     <small>
                       {p.board} · {p.time} daqiqa{" "}
                       {p.steps && " · " + p.steps.length + " qadam"}
@@ -806,7 +1032,7 @@ export default function Admin({ data, reload, go }) {
                   </div>
                   <button
                     className={"publish-state " + (p.published ? "live" : "")}
-                    disabled={busy}
+                    disabled={busy || teacher}
                     title={
                       p.published ? "Qoralamaga o‘tkazish" : "Nashr qilish"
                     }
@@ -825,6 +1051,29 @@ export default function Admin({ data, reload, go }) {
                     )}
                   </button>
                   <div className="admin-actions">
+                    <button
+                      className="icon"
+                      title="Nusxalash"
+                      onClick={() => duplicate(p)}
+                    >
+                      <Copy />
+                    </button>
+                    {!teacher && (
+                      <button
+                        className="icon"
+                        title="Versiyalar"
+                        onClick={() =>
+                          run(async () =>
+                            showHistory({
+                              p,
+                              rows: await api("history/" + p.id),
+                            }),
+                          )
+                        }
+                      >
+                        <History />
+                      </button>
+                    )}
                     {p.published && (
                       <button
                         className="icon"
@@ -839,13 +1088,15 @@ export default function Admin({ data, reload, go }) {
                     <button
                       className="icon"
                       title="Tahrirlash"
-                      onClick={() => change(p)}
+                      onClick={() =>
+                        teacher && p.published ? duplicate(p) : change(p)
+                      }
                     >
                       <Pencil />
                     </button>
                     <button
                       className="icon danger"
-                      disabled={busy}
+                      disabled={busy || teacher}
                       title="O‘chirish"
                       onClick={() => save(p, true)}
                     >
@@ -868,9 +1119,12 @@ export default function Admin({ data, reload, go }) {
                       {mediaSize(p)} ·{" "}
                       {
                         data.items.filter((record) =>
-                          [record.cover, record.glb, record.print].includes(
-                            url(p),
-                          ),
+                          [
+                            record.cover,
+                            record.glb,
+                            record.print,
+                            ...(record.photos || []),
+                          ].includes(url(p)),
                         ).length
                       }{" "}
                       ta darsda
@@ -887,6 +1141,7 @@ export default function Admin({ data, reload, go }) {
                     </a>
                     <button
                       className="icon"
+                      disabled={teacher}
                       title="Nomini o‘zgartirish"
                       onClick={() =>
                         run(async () => {
@@ -905,7 +1160,7 @@ export default function Admin({ data, reload, go }) {
                     </button>
                     <button
                       className="icon danger"
-                      disabled={busy}
+                      disabled={busy || teacher}
                       title="O‘chirish"
                       onClick={() =>
                         run(async () => {
@@ -935,6 +1190,29 @@ export default function Admin({ data, reload, go }) {
                       ? "Kutilmoqda"
                       : new Date(p.joined).toLocaleDateString(lang)}
                   </small>
+                  {p.email !== data.user.email &&
+                    !p.id.startsWith("pending:") && (
+                      <select
+                        aria-label="Rol"
+                        value={p.role}
+                        disabled={busy}
+                        onChange={(e) => {
+                          const role = e.target.value;
+                          if (confirm(p.email + " → " + roles[role] + "?"))
+                            run(async () => {
+                              await api("roles", "PUT", { id: p.id, role });
+                              setMembers(await api("members"));
+                              notify("Rol saqlandi");
+                            });
+                        }}
+                      >
+                        {Object.entries(roles).map(([r, title]) => (
+                          <option value={r} key={r}>
+                            {title}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                   {p.email !== data.user.email && (
                     <div className="admin-actions">
                       <button

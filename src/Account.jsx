@@ -1,4 +1,5 @@
 /** @jsxImportSource ./i18n */
+import { roles } from "./studio";
 import React, { useState, useEffect, useRef } from "react";
 import {
   X,
@@ -258,7 +259,7 @@ export function Account({ data, go, progress }) {
   const done = Object.values(progress).filter((x) => x.done).length;
   return (
     <div className="profile">
-      {user?.admin && (
+      {user && user.role !== "student" && (
         <button
           className="admin-shortcut"
           title="Admin paneli"
@@ -284,7 +285,7 @@ export function Account({ data, go, progress }) {
           Kirish
         </button>
       )}
-      {user && !user.registered && !user.admin && (
+      {user && !user.registered && user.role === "student" && (
         <button className="register-now" onClick={() => edit(true)}>
           Ro‘yxatdan o‘tish
         </button>
@@ -296,10 +297,9 @@ export function Account({ data, go, progress }) {
             <strong translate="no">{user.name}</strong>
             <small>{user.email}</small>
             <p>
-              {user.admin ? "Administrator" : "O‘quvchi"} · {done} ta dars
-              tugallandi
+              {roles[user.role]} · {done} ta dars tugallandi
             </p>
-            {user.admin && (
+            {user.role !== "student" && (
               <button onClick={() => navigate("admin")}>
                 <LayoutDashboard />
                 Admin paneli

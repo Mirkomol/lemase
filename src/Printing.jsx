@@ -24,13 +24,13 @@ const lengthText = ({ files, bytes }) =>
   files.length + " " + t("ta STL") + " · " + Math.ceil(bytes / 1024) + " KB";
 
 export function PrintLink({ p, open, compact = false }) {
-  const kit = kits[p.id];
+  const kit = kits[p.template || p.id];
   if (p.print)
     return (
       <a
         className={compact ? "print-mini" : "print-link"}
         href={p.print}
-        download={p.id + "." + p.print.split(".").pop()}
+        download={(p.template || p.id) + "." + p.print.split(".").pop()}
       >
         <Download />
         {p.print.endsWith(".zip") ? "ZIP" : "STL"}
@@ -52,7 +52,7 @@ export function PrintLink({ p, open, compact = false }) {
     );
   return (
     <button className="print-link" onClick={() => open(p)}>
-      <img src={poster(p.id)} alt="" />
+      <img src={poster(p.template || p.id)} alt="" />
       <span>
         <strong>{kit.title}</strong>
         <small>{lengthText(kit)}</small>
@@ -71,7 +71,7 @@ function PrintFiles({ kit, p }) {
     [bundle, setBundle] = useState(null),
     [failed, error] = useState(false);
   const file = kit.files[index];
-  const url = archive(p.id);
+  const url = archive(p.template || p.id);
   useEffect(() => {
     const abort = new AbortController();
     async function read() {
@@ -100,7 +100,7 @@ function PrintFiles({ kit, p }) {
     return () => URL.revokeObjectURL(link);
   }, [bundle, file]);
   const fallback = (
-    <img className="poster" src={poster(p.id)} alt={kit.title} />
+    <img className="poster" src={poster(p.template || p.id)} alt={kit.title} />
   );
   return (
     <>
@@ -165,7 +165,7 @@ function PrintFiles({ kit, p }) {
           </div>
           <a
             className="primary kit-download"
-            download={"Lemase-" + p.id + ".zip"}
+            download={"Lemase-" + (p.template || p.id) + ".zip"}
             href={url}
           >
             <FileArchive />
@@ -191,9 +191,9 @@ function PrintFiles({ kit, p }) {
       </div>
       <small className="license-note">
         Joylashuv chop etish uchun moslandi.{" "}
-        {p.id === "tank"
+        {(p.template || p.id) === "tank"
           ? "Chap yo‘naltirgich yuzalari yo‘nalishi tuzatildi. "
-          : p.id === "bot"
+          : (p.template || p.id) === "bot"
             ? "Tishli g‘ildirakdagi ortiqcha yuzalar olib tashlandi. "
             : ""}
         Litsenziya va manba ZIP ichida. Lemase’da jismoniy chop sinovi
@@ -228,7 +228,7 @@ export function PrintDialog({ p, close }) {
           <X />
         </button>
       </div>
-      <PrintFiles p={p} kit={kits[p.id]} />
+      <PrintFiles p={p} kit={kits[p.template || p.id]} />
     </dialog>
   );
 }

@@ -205,10 +205,11 @@ export function color(a, i) {
 }
 export function Wiring({ p, sel, choose, lesson }) {
   const sections =
-    diagrams[p.id] &&
-    JSON.stringify(lessons[p.id].wires.map((w) => w.slice(0, 2))) ===
-      JSON.stringify(p.wires.map((w) => w.slice(0, 2)))
-      ? diagrams[p.id]
+    diagrams[p.template || p.id] &&
+    JSON.stringify(
+      lessons[p.template || p.id].wires.map((w) => w.slice(0, 2)),
+    ) === JSON.stringify(p.wires.map((w) => w.slice(0, 2)))
+      ? diagrams[p.template || p.id]
       : [[p.board, "Ulanish", p.wires.map(([a, b], i) => [i, a, b])]];
   let y = 0;
   const height = sections.reduce(

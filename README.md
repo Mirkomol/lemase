@@ -146,3 +146,33 @@ Portni LEMASE_PORT orqali sozlang. Tashqi trafik uchun HTTPS reverse proxy ishla
 Loyihaning 3D oynasida **Animatsiya** tugmasini bosing. Vaqt chizig‘ini surib harakatni bosqichma-bosqich ko‘rish, tezlikni 1×, 0.5× yoki 0.25× ga sozlash mumkin. × tugmasi modelni asl holatiga qaytaradi.
 
 Sakkizta asosiy loyiha uchun harakatlar `src/motion.js` da model qismlarining nomlari va aylanish o‘qlariga bog‘langan. GLB geometriyasini almashtirganda ularni tekshiring va `npm test` ni bajaring. Admin yuklagan GLB ichida animatsiya bo‘lsa, birinchi davomiyligi musbat klip ishlatiladi. Statik GLB markazi atrofida aylanadi. Namoyishlar o‘quv uchun mo‘ljallangan. Ob-havo ko‘rsatkichlari namunaviy, fizik hisoblash va mikrokontroller kodini bajarish ko‘zda tutilmagan.
+
+## Darslar studiyasi
+
+`/#admin` sahifasida darsni sudrab yangi joyga tashlang yoki ↑ ↓ ni bosing. Qidiruv vaqtida tartib o‘zgarmaydi. Kirish darslari va loyihalar alohida tartiblanadi. Nusxalash qoralama ochadi. O‘zgarishlarni yozish uchun **Saqlash** ni bosing. **Versiyalar** orqali oxirgi 30 ta eski holatdan birini tahrirga qaytaring, nashr belgisini tekshiring va saqlang. O‘chirilgan darslarni tiklash uchun bazaning zaxira nusxasi kerak.
+
+**Jonli ko‘rish** saqlanmagan darsni alohida oynada ochadi. Bu yerda bajarilgan qadamlar o‘quvchi hisobiga yozilmaydi. UZ asosiy matn uchun, RU va EN alohida tarjimalar uchun ishlatiladi. Bo‘sh tarjima lug‘atga yoki mavjud matnga qaytadi. Detal qatoriga alohida rasm biriktirish mumkin.
+
+| Rol | Huquqlar |
+| --- | --- |
+| Administrator | Barcha bo‘limlar, profillar, rollar, analitika va jurnal |
+| Muharrir | Darslar, nashr, tartib, versiyalar va media |
+| O‘qituvchi | Qoralama yaratish va tahrirlash, nashrdagi darsni nusxalash, fayl yuklash |
+| Sotuvchi | Do‘kon, mahsulot rasmlari, zaxira va buyurtmalar |
+| O‘quvchi | Nashr qilingan darslar, shaxsiy natijalar va xaridlar |
+
+Rollar ro‘yxatdan o‘tgan profilga **Foydalanuvchilar** orqali biriktiriladi. Tizim egasining huquqi server sozlamasidan olinadi. Sites’ga kirish siyosati alohida boshqariladi. **Analitika va tarix** yetkazilgan buyurtmalar summasini, holatlar taqsimotini, oxirgi 30 kunlik buyurtmalarni, ro‘yxatdan o‘tgan hamda dars yoki natija saqlagan profillarni, oxirgi 150 boshqaruv amalini ko‘rsatadi. Yetkazilgan buyurtmalar summasi bank tushumini tasdiqlamaydi.
+
+`drizzle/0002_studio.sql` yangi rol, tartib, versiya va jurnal jadvalini qo‘shadi. Docker ishga tushganda migratsiya avtomatik bajariladi. Yangilash oldidan /data hajmini zaxiralang. Dars va eski versiyalariga biriktirilgan fayllar o‘chirishdan himoyalangan. Jurnal va versiyalar disk sarfini kuzating.
+
+Rasm brauzerda 1600 px gacha va WebP 85% sifatda optimallashtiriladi. Kichikroq asl fayl o‘lchami mos bo‘lsa saqlanadi. GLB fayllar uchun 25 MiB, uchburchakli geometriya uchun 500 000 uchburchak va 1 500 000 cho‘qqi chegarasi bor. Tekshiruv GLB metama’lumotlari asosida bajariladi. Bu bosma mosligini tekshirmaydi.
+
+### Amaliy mashqlar va manbalar
+
+`src/Practice.jsx` ichida har bir mashqning UZ, RU, EN matni va asosiy manba havolasi mavjud. Qadam ichidagi belgilash vaqtinchalik, qadamlararo progress alohida saqlanadi. Mashqlarni jismoniy qurilmada takrorlab tekshirish lozim.
+
+- [Arduino Blink](https://github.com/arduino/arduino-examples/blob/main/examples/01.Basics/Blink/Blink.ino), [Servo Sweep](https://github.com/arduino-libraries/Servo/blob/master/examples/Sweep/Sweep.ino), [ESP32 GPIO](https://docs.espressif.com/projects/arduino-esp32/en/latest/api/gpio.html)
+- [Raspberry Pi kamerasi](https://www.raspberrypi.com/documentation/computers/camera_software.html#rpicam-hello), [harorat](https://www.raspberrypi.com/documentation/computers/os.html#measure_temp)
+- [TB6612](https://learn.adafruit.com/adafruit-tb6612-h-bridge-dc-stepper-motor-driver-breakout/pinouts), [DHT22](https://learn.adafruit.com/dht/overview), [ultratovush](https://learn.adafruit.com/distance-measurement-ultrasound-hcsr04), [Betaflight xavfsizligi](https://betaflight.com/docs/wiki/guides/current/Safety)
+
+Logotip [egasi taqdim etgan rasm](https://chatgpt.com/s/m_6b2bb27995f081918a4583f11f89a879) asosida moslashtirildi. `public/parts` ichidagi namunaviy suratlar © Adafruit Industries. Manba URL shakli `https://cdn-shop.adafruit.com/640x480/<fayl nomi>`. [Servo va simlar](https://learn.adafruit.com/adafruit-arduino-lesson-14-servo-motors/parts), [LED](https://learn.adafruit.com/adafruit-arduino-lesson-2-leds/parts). Suratlar aniq mahsulot komplektatsiyasini kafolatlamaydi. Tijoriy tarqatishdan oldin foydalanish huquqlarini tekshiring yoki o‘z suratlaringizni yuklang.

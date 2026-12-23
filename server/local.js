@@ -42,6 +42,12 @@ export function localBackend(
         "INSERT INTO migrations VALUES('0001'); COMMIT;",
     );
   }
+  if (!sql.prepare("SELECT 1 FROM migrations WHERE name='0002'").get())
+    sql.exec(
+      "BEGIN;" +
+        readFileSync(resolve("drizzle/0002_studio.sql"), "utf8") +
+        "INSERT INTO migrations VALUES('0002'); COMMIT;",
+    );
   sql.exec(`CREATE TABLE IF NOT EXISTS accounts(id TEXT PRIMARY KEY,email TEXT UNIQUE, salt TEXT, password BLOB, admin INTEGER DEFAULT 0);
  CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, account TEXT, expires INTEGER);`);
   const env = {

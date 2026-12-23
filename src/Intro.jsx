@@ -16,6 +16,7 @@ import {
   RotateCcw,
   Package,
 } from "lucide-react";
+import { Practice, Reference } from "./Practice";
 import { Save, CodeBlock } from "./LessonControls";
 import "./intro.css";
 
@@ -317,6 +318,7 @@ export function IntroLesson({ p, store, saveProgress, back }) {
                       <Package /> Kerakli jihozlar
                     </strong>
                     <p>{p.needs}</p>
+                    <Reference p={p} />
                   </>
                 )}
                 {index === 1 && (
@@ -358,6 +360,7 @@ export function IntroLesson({ p, store, saveProgress, back }) {
                     {p.experiment && <Experiment id={p.experiment} />}
                     <strong>Ishlamasa, nima qilamiz?</strong>
                     <p>{p.fix}</p>
+                    <Practice p={p} />
                   </>
                 )}
               </div>
