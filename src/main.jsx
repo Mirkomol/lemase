@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import {
   Bookmark,
   LayoutGrid,
+  Store,
   GraduationCap,
   Search,
   SlidersHorizontal,
@@ -40,9 +41,11 @@ const Admin = lazy(() => import("./Admin"));
 import { IntroList, IntroLesson } from "./Intro";
 import { PrintLink, PrintDialog } from "./Printing";
 const Viewer = lazy(() => import("./Viewer"));
+const Shop = lazy(() => import("./Shop"));
 const pages = [
   ["home", "Loyihalar", LayoutGrid],
   ["intro", "Kirish darslari", BookOpen],
+  ["shop", "Do‘kon", Store],
   ["learn", "Darslarim", GraduationCap],
   ["saved", "Saqlanganlar", Bookmark],
 ];
@@ -157,7 +160,9 @@ function Header({ page, q, search, go, progress, data }) {
           <input
             ref={input}
             type="search"
-            placeholder="Dars yoki loyiha..."
+            placeholder={
+              page === "shop" ? "Mahsulot qidirish" : "Dars yoki loyiha..."
+            }
             value={q}
             onChange={(e) => search(e.target.value)}
           />
@@ -857,7 +862,12 @@ function App({ data, reload }) {
       />
       {warning}
       <main className="wrap">
-        {page === "admin" ? (
+        {page === "shop" ||
+        (page === "admin" && id === "shop" && data.user?.admin) ? (
+          <Suspense fallback={<p>Yuklanmoqda…</p>}>
+            <Shop key={page} data={data} manage={page === "admin"} q={q} />
+          </Suspense>
+        ) : page === "admin" ? (
           data.user?.admin ? (
             <Suspense fallback={<p>Yuklanmoqda…</p>}>
               <Admin {...{ data, reload, go }} />

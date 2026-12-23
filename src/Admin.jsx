@@ -1,6 +1,7 @@
 import React, { useState, useEffect, lazy, Suspense } from "react";
 import {
   LayoutDashboard,
+  Package,
   Box,
   BookOpen,
   FolderOpen,
@@ -717,7 +718,13 @@ export default function Admin({ data, reload, go }) {
               <LayoutDashboard />
               Admin paneli
             </div>
-            <h1>Boshqaruv paneli</h1>
+            <div className="row" style={{ flexWrap: "wrap" }}>
+              <h1 style={{ color: "#181b30" }}>Boshqaruv paneli</h1>
+              <a className="primary" href="#admin/shop">
+                <Package />
+                Do‘kon va buyurtmalar
+              </a>
+            </div>
           </div>
           <div className="admin-tabs">
             {tabs.map(([key, label, Icon]) => (

@@ -190,3 +190,46 @@ test("Hosted identity requires dispatch ID and configured owner email", async ()
     assert.equal(data.user?.admin, admin);
   }
 });
+test("Store inventory, orders, cancellation and access", async (t) => {
+  const { db, client } = setup(t),
+    owner = client(),
+    buyer = client(),
+    anonymous = client();
+  await owner("auth", "POST", person);
+  db.promote(person.email);
+  await buyer("auth", "POST", { ...person, email: "buyer@example.test" });
+  const products = "shop/products",
+    orders = "shop/orders";
+  const p = {
+    title: "Sensor",
+    category: "sensor",
+    image: "./shop/temp.svg",
+    description: "Temperature",
+    price: 24000,
+    available: 2,
+    published: true,
+  };
+  await buyer(products, "POST", p, 403);
+  await owner(products, "POST", p);
+  const [item] = await anonymous(products);
+  await owner(products, "PUT", { ...item, previous: 2 });
+  const [current] = await buyer(products);
+  const request = {
+    id: crypto.randomUUID(),
+    phone: "+998901234567",
+    name: "Test",
+    city: "Test",
+    lines: [{ ...current, price: 1, qty: 2 }],
+  };
+  await anonymous(orders, "POST", request, 401);
+  assert.equal((await buyer(orders, "POST", request)).total, 48000);
+  await buyer(orders, "POST", request);
+  await buyer(orders, "POST", { ...request, id: crypto.randomUUID() }, 409);
+  assert.equal((await buyer(products))[0].available, 0);
+  assert.equal((await owner(orders)).length, 1);
+  await owner(products, "PUT", { ...current, previous: 2 }, 409);
+  await owner(orders, "PUT", { id: request.id, status: "cancelled" });
+  assert.equal((await buyer(products))[0].available, 2);
+  await owner(products, "DELETE", current);
+  assert.equal((await buyer(products)).length, 0);
+});

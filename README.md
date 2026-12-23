@@ -97,3 +97,11 @@ Katalogdagi **STL** yoki dars ichidagi **3D chop etish** tugmasi orqali detalni 
 STL fayllarni millimetrda 100% masshtab bilan oching. Har bir loyihada ko‘rsatilgan platani, mexanik o‘lchamlarni va bosma stoliga sig‘ishini tekshiring. Masalan, Walk-chan beshta servo bilan ishlaydi, RoomState korpusi esa ESP32-C3 Super Mini uchun. Dron ramasi faqat o‘quv maketi uchun. Geometriya dasturiy tekshirildi, jismoniy bosma va yig‘ish sinovlari o‘tkazilmadi.
 
 `python tools/check_prints.py` katalogdan barcha ZIP va STL fayllarni yuklab, baytma-bayt asl nusxaga solishtiradi. Ishlayotgan server manzilini `LEMASE_URL` bilan belgilang.
+
+## Do‘kon
+
+`/#shop` — 3D bosma mahsulotlar va sensorlar katalogi. `/#admin/shop` — mahsulotlar, zaxira va buyurtmalar boshqaruvi. Bo‘sh katalogda xarid qilib bo‘lmaydigan namunalar chiqadi. Admin rasm, narx, qoldiq va tavsifni tekshirgach **Sotuvga chiqarish** ni belgilaydi. Narxlar so‘mda.
+
+Savat brauzerda saqlanadi. Buyurtma uchun tizimga kirish, ism, telefon va shahar yoki tuman kerak. Xaridor o‘z buyurtmalarini ko‘radi. Admin buyurtmani tasdiqlaydi, jo‘natadi, yetkazilgan deb belgilaydi yoki bekor qiladi. Yakunlangan va bekor qilingan buyurtma holati o‘zgarmaydi. To‘lov va yetkazib berish telefon orqali kelishiladi. Sayt pul yechmaydi.
+
+Narx serverda qayta hisoblanadi. Mavjud qoldiqdan buyurtma soni bir martada band qilinadi. Bekor qilish qoldiqni tiklaydi. Mahsulot o‘chirilsa ham oldingi buyurtmalardagi nom va narx saqlanadi.

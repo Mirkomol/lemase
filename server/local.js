@@ -33,6 +33,13 @@ export function localBackend(folder = resolve("../.lemase-data")) {
         "INSERT INTO migrations VALUES('0000'); COMMIT;",
     );
   }
+  if (!sql.prepare("SELECT 1 FROM migrations WHERE name=?").get("0001")) {
+    sql.exec(
+      "BEGIN;" +
+        readFileSync(resolve("drizzle/0001_shop.sql"), "utf8") +
+        "INSERT INTO migrations VALUES('0001'); COMMIT;",
+    );
+  }
   sql.exec(`CREATE TABLE IF NOT EXISTS accounts(id TEXT PRIMARY KEY,email TEXT UNIQUE, salt TEXT, password BLOB, admin INTEGER DEFAULT 0);
  CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, account TEXT, expires INTEGER);`);
   const env = {

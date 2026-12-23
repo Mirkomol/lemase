@@ -1,3 +1,4 @@
+import { shop } from "./shop.js";
 import { projects } from "../src/projects.js";
 import { lessons } from "../src/lessons.js";
 import { introductions } from "../src/introductions.js";
@@ -251,6 +252,17 @@ async function api(req, env, authenticate) {
   }
   const actor = await authenticate(req);
   const admin = role(actor, env);
+  if (path.startsWith("/api/shop/"))
+    return shop({
+      db,
+      actor,
+      admin,
+      method,
+      path,
+      input: method === "GET" ? {} : await body(req),
+      check: requireOk,
+      json,
+    });
   const profile =
     actor &&
     (await db
@@ -340,9 +352,9 @@ async function api(req, env, authenticate) {
     if (!admin) {
       const used = await db
         .prepare(
-          "SELECT 1 FROM materials WHERE body IS NOT NULL AND json_extract(body,'$.published')=1 AND ? IN (json_extract(body,'$.glb'),json_extract(body,'$.cover'),json_extract(body,'$.print')) LIMIT 1",
+          "SELECT 1 FROM products WHERE published=1 AND image=? UNION ALL SELECT 1 FROM materials WHERE body IS NOT NULL AND json_extract(body,'$.published')=1 AND ? IN (json_extract(body,'$.glb'),json_extract(body,'$.cover'),json_extract(body,'$.print')) LIMIT 1",
         )
-        .bind(path)
+        .bind(path, path)
         .first();
       requireOk(used, "Fayl topilmadi.", 404);
     }
@@ -402,9 +414,9 @@ async function api(req, env, authenticate) {
   if (file && method === "DELETE") {
     const out = await db
       .prepare(
-        "DELETE FROM media WHERE id=? AND NOT EXISTS (SELECT 1 FROM materials WHERE instr(body,?)>0)",
+        "DELETE FROM media WHERE id=? AND NOT EXISTS (SELECT 1 FROM materials WHERE instr(body,?)>0) AND NOT EXISTS (SELECT 1 FROM products WHERE image=?)",
       )
-      .bind(file[1], path)
+      .bind(file[1], path, path)
       .run();
     requireOk(
       out.meta.changes,

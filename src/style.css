@@ -1613,3 +1613,35 @@ dialog::backdrop {
     font-size: clamp(11px, 3.35vw, 14px);
   }
 }
+@media (min-width: 891px) and (max-width: 1200px) {
+  .top nav svg {
+    display: none;
+  }
+  .top nav {
+    gap: 14px;
+  }
+  .top .search {
+    min-width: 0;
+  }
+}
+@media (max-width: 890px) {
+  .top nav {
+    gap: 0;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 600px) {
+  .top nav svg {
+    display: none;
+  }
+  .top nav a {
+    font-size: clamp(11px, 3vw, 14px);
+  }
+}
+@media (max-width: 370px) {
+  .top nav {
+    overflow-x: auto;
+    gap: 13px;
+    min-width: 0;
+  }
+}
