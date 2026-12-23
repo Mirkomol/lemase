@@ -1,0 +1,280 @@
+{
+  "car": {
+    "title": "4WD shassi",
+    "author": "Moritz Brutter, ijafarov7",
+    "source": "https://github.com/ijafarov7/mindflex-bci-rc-car/tree/af541b79e049cc21de7e39919d5c1194e544c34a",
+    "license": "MIT",
+    "info": "To‘rt motorli mashina uchun bir bo‘lakli shassi. Asl nusxada Arduino Duemilanove ishlatilgan. Uno, drayver va HC-SR04 mahkamlagichlarini o‘lchab ko‘ring.",
+    "tip": "Tekis tomonini stolga qo‘ying. G‘ildirak va motorlar alohida olinadi.",
+    "files": [
+      {
+        "name": "chassis_car.stl",
+        "label": "Shassi",
+        "size": [102.0, 127.7, 41.0]
+      }
+    ],
+    "bytes": 59680
+  },
+  "arm": {
+    "title": "Pocket Arm",
+    "author": "Aleksander Norman va robo-odyssey jamoasi",
+    "source": "https://github.com/Normansrule/robo-odyssey/tree/3b4e616ed343bae26c6c8af1eabcd1c9a2facd5e/robots/t1-pocket-arm",
+    "license": "MIT",
+    "info": "3 ta MG90S va bitta SG90 uchun. Asl taglik Arduino Nano uchun mo‘ljallangan. ESP32 ni tashqi tayanchga o‘rnating.",
+    "tip": "Har biridan bittadan. Muallif PLA, kamida 160 × 120 mm stol, taglikka 20%, qo‘lga 30%, jag‘larga 40% to‘ldirishni tavsiya qiladi.",
+    "files": [
+      {
+        "name": "base.stl",
+        "label": "Taglik",
+        "size": [150.0, 110.0, 36.8]
+      },
+      {
+        "name": "turntable.stl",
+        "label": "Buriluvchi disk",
+        "size": [70.0, 70.0, 30.0]
+      },
+      {
+        "name": "upper_arm.stl",
+        "label": "Yelka",
+        "size": [103.0, 20.0, 5.0]
+      },
+      {
+        "name": "forearm.stl",
+        "label": "Bilak",
+        "size": [85.0, 33.0, 5.0]
+      },
+      {
+        "name": "jaw_fixed.stl",
+        "label": "Qo‘zg‘almas jag‘",
+        "size": [49.0, 12.5, 20.1]
+      },
+      {
+        "name": "jaw_moving.stl",
+        "label": "Harakatlanuvchi jag‘",
+        "size": [43.0, 16.0, 5.0]
+      }
+    ],
+    "bytes": 157528
+  },
+  "tank": {
+    "title": "TRIP shassisi",
+    "author": "DavDori · TRIP",
+    "source": "https://github.com/DavDori/TRIP-Tracked-Robot/tree/3569e35497b35825dc060cb4eca3eab00b991b88",
+    "license": "Apache-2.0",
+    "info": "Raspberry Pi 4 uchun uch qavatli shassi. Asl loyihada 12 V motor va Makeblock tasmasi ishlatilgan. Darsdagi 4,8 V motor o‘lchamini solishtiring.",
+    "tip": "Motor tayanchi va tasma yo‘naltirgichlarini avval sinab ko‘ring. Tasmalar, g‘ildirak va kamera kronshteyni kirmaydi.",
+    "files": [
+      {
+        "name": "layer_bot.stl",
+        "label": "Quyi qavat",
+        "size": [115.4, 112.0, 8.0]
+      },
+      {
+        "name": "layer_mid.stl",
+        "label": "O‘rta qavat",
+        "size": [133.0, 112.0, 5.5]
+      },
+      {
+        "name": "layer_top.stl",
+        "label": "Yuqori qavat",
+        "size": [94.0, 114.0, 3.0]
+      },
+      {
+        "name": "motor_support.stl",
+        "label": "Motor tayanchi",
+        "size": [42.0, 52.0, 5.0]
+      },
+      {
+        "name": "track_l.stl",
+        "label": "Chap yo‘naltirgich",
+        "size": [130.0, 27.5, 27.0]
+      },
+      {
+        "name": "track_r.stl",
+        "label": "O‘ng yo‘naltirgich",
+        "size": [130.0, 27.5, 27.0]
+      }
+    ],
+    "bytes": 166181
+  },
+  "weather": {
+    "title": "RoomState korpusi",
+    "author": "thozoz © 2026",
+    "source": "https://github.com/thozoz/roomstate/tree/35fe48de854964f787a37464243d430e9f1e6777",
+    "license": "CC BY 4.0",
+    "info": "DHT22, 0,96″ SSD1306 va ESP32-C3 Super Mini uchun. DevKit V1 kattaroq, ichki tutqichlarni moslashtirish kerak.",
+    "tip": "PLA. Avval asos va qopqoqni tekshiring. Zarur bo‘lsa, 5 yoki 8 mm oraliq ramkalardan birini tanlang.",
+    "files": [
+      {
+        "name": "Base.stl",
+        "label": "Asos",
+        "size": [93.2, 58.2, 23.6]
+      },
+      {
+        "name": "Lid.stl",
+        "label": "Qopqoq",
+        "size": [93.2, 58.2, 4.0]
+      },
+      {
+        "name": "Lid_Spacer_5mm.stl",
+        "label": "5 mm ramka",
+        "size": [94.0, 59.0, 5.0]
+      },
+      {
+        "name": "Lid_Spacer_8mm.stl",
+        "label": "8 mm ramka",
+        "size": [94.0, 59.0, 8.0]
+      }
+    ],
+    "bytes": 95520
+  },
+  "bot": {
+    "title": "Walk-chan roboti",
+    "author": "ThousanDIY",
+    "source": "https://github.com/tomorrow56/M5Stack_Walk-chan/tree/0de15759cfe325ab7294463f98b0413ab1b5c5bd",
+    "license": "MIT",
+    "info": "Muqobil model. Walk-chan uchun M5Stack va 5 ta SG90 kerak. Darsdagi ikki servoli Nano sxemasi va kodi to‘liq modelni boshqarmaydi.",
+    "tip": "Avval oyoq va servo o‘rnini tekshiring. To‘liq yig‘ish uchun muallifning chizmasi va dasturidan foydalaning.",
+    "files": [
+      {
+        "name": "shell.stl",
+        "label": "Bosh korpusi",
+        "size": [42.5, 54.0, 54.0]
+      },
+      {
+        "name": "foot_1.stl",
+        "label": "Birinchi oyoq",
+        "size": [32.5, 54.0, 17.0]
+      },
+      {
+        "name": "foot_2.stl",
+        "label": "Ikkinchi oyoq",
+        "size": [32.5, 54.0, 17.0]
+      },
+      {
+        "name": "Joint-L.stl",
+        "label": "Chap bo‘g‘im",
+        "size": [21.4, 18.0, 23.2]
+      },
+      {
+        "name": "Joint-R.stl",
+        "label": "O‘ng bo‘g‘im",
+        "size": [21.4, 18.0, 23.2]
+      },
+      {
+        "name": "bracket_front.stl",
+        "label": "Old tayanch",
+        "size": [40.8, 49.7, 15.7]
+      },
+      {
+        "name": "bracket_rear.stl",
+        "label": "Orqa tayanch",
+        "size": [41.5, 39.3, 6.7]
+      },
+      {
+        "name": "gear.stl",
+        "label": "Tishli g‘ildirak",
+        "size": [18.2, 18.2, 3.7]
+      },
+      {
+        "name": "RackGear.stl",
+        "label": "Tishli reyka",
+        "size": [56.6, 26.1, 5.0]
+      },
+      {
+        "name": "Guide.stl",
+        "label": "Yo‘naltirgich",
+        "size": [42.3, 12.9, 10.8]
+      },
+      {
+        "name": "holder_NP-40.stl",
+        "label": "NP-40 ushlagichi",
+        "size": [50.6, 60.6, 13.6]
+      }
+    ],
+    "bytes": 492408
+  },
+  "drone": {
+    "title": "FPV X-rama",
+    "author": "AmitBatsri",
+    "source": "https://github.com/AmitBatsri/custom-fpv-quadcopter/tree/f8e9c84ccc93169168116faaadfb66638792dc3c",
+    "license": "MIT",
+    "info": "5 dyuymli FPV dronning o‘quv maketi uchun. Asl korpus maxsus F405 plata va ESP32-CAM ga moslangan.",
+    "tip": "To‘rtta yelka kerak. Avval motor va plata teshiklarini solishtiring. Faqat stol ustidagi sinov uchun. Uchishga yaroqliligi tekshirilmagan.",
+    "files": [
+      {
+        "name": "Top_Plate_CAM-1.stl",
+        "label": "Kamera tayanchli qopqoq",
+        "size": [81.0, 81.0, 37.4]
+      },
+      {
+        "name": "Bottom_Plate-2.stl",
+        "label": "Pastki plastina",
+        "size": [81.0, 81.0, 13.2]
+      },
+      {
+        "name": "Arm-4.stl",
+        "label": "Rama yelkasi",
+        "size": [84.0, 84.0, 4.0]
+      },
+      {
+        "name": "Spacer-1.stl",
+        "label": "Ustuncha",
+        "size": [6.3, 6.3, 50.0]
+      }
+    ],
+    "bytes": 321412
+  },
+  "radar": {
+    "title": "Sonar tayanchi",
+    "author": "Theodosios Chovardas",
+    "source": "https://github.com/tchovardas/arduino-sonar-radar/tree/f16667d9931be1b707c383980f553fdaa00f0ac4",
+    "license": "MIT",
+    "info": "Darsdagi SG90 servo va HC-SR04 ultratovush datchigi uchun aylanuvchi tayanch.",
+    "tip": "PLA. Teshiklar ochiq qolishini tekshiring. Datchikni orqadan kiriting va servoni yon quloqchalari orqali mahkamlang.",
+    "files": [
+      {
+        "name": "Component5.stl",
+        "label": "HC-SR04 ushlagichi",
+        "size": [48.5, 27.6, 26.1]
+      },
+      {
+        "name": "Base_Swivel.stl",
+        "label": "SG90 uyasi",
+        "size": [20.0, 40.3, 19.3]
+      }
+    ],
+    "bytes": 32488
+  },
+  "light": {
+    "title": "Svetofor korpusi",
+    "author": "Yunus Koç",
+    "source": "https://github.com/kocyunus/traffic-light-arduino/tree/2b874ba6677a232205b560dad0732d61113cd7e0",
+    "license": "MIT",
+    "info": "Arduino Uno yoki Nano bilan ishlatiladigan uchta 5 mm LED uchun. Detallar bir-biriga bosib o‘rnatiladi.",
+    "tip": "PLA. Old panel va qopqoqni alohida rangda chop etishingiz mumkin. LED oyoqlari uchun tirqishlarni ochiq qoldiring.",
+    "files": [
+      {
+        "name": "body.stl",
+        "label": "Chiroq korpusi",
+        "size": [20.0, 60.0, 20.0]
+      },
+      {
+        "name": "base.stl",
+        "label": "Taglik va ustun",
+        "size": [95.0, 40.0, 40.0]
+      },
+      {
+        "name": "front_panel.stl",
+        "label": "Old panel",
+        "size": [10.0, 48.0, 7.0]
+      },
+      {
+        "name": "rear_cover.stl",
+        "label": "Orqa qopqoq",
+        "size": [14.0, 52.0, 4.0]
+      }
+    ],
+    "bytes": 52452
+  }
+}

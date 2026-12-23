@@ -45,3 +45,24 @@ Boshqa model nomlari — car, arm, bot, tank, radar, weather, light.
 ### Tekshiruv
 
 Lokal server ishlab turganda Python Playwright va Chromium o‘rnatilgan muhitda `python tools/check.py` buyrug‘ini bajaring. Server manzilini `LEMASE_URL` orqali o‘zgartirish mumkin.
+
+## 3D chop etish
+
+Katalogdagi **STL** yoki dars ichidagi **3D chop etish** tugmasi orqali detalni ko‘rish, o‘lchamini tekshirish, bitta STL yoki butun ZIP to‘plamini olish mumkin. Bosma oynasida ko‘rinadigan geometriya bevosita arxivdagi STL fayldan o‘qiladi. Rangli dars modeli tushuntirish uchun yaratilgan.
+
+8 ta ZIP to‘plamida 38 ta STL fayl bor. Ayrim detallarni bir necha nusxada chop etish kerak bo‘ladi. Har bir to‘plamdagi `Lemase.txt` faylida asl manba, bosma uchun kiritilgan o‘zgarishlar va moslik izohi, `LICENSE.txt` faylida muallif litsenziyasi bor. Qayta tarqatishda shu ma’lumotlarni birga saqlang. Manbalar aniq Git commitlariga bog‘langan.
+
+| Loyiha | Bosma model va muallif | Litsenziya | STL |
+|---|---|---|---|
+| Aqlli robot mashina | [4WD shassi](https://github.com/ijafarov7/mindflex-bci-rc-car/tree/af541b79e049cc21de7e39919d5c1194e544c34a) — Moritz Brutter, ijafarov7 | MIT | [1 fayl](public/prints/car.zip) |
+| Robot qo‘l | [Pocket Arm](https://github.com/Normansrule/robo-odyssey/tree/3b4e616ed343bae26c6c8af1eabcd1c9a2facd5e/robots/t1-pocket-arm) — Aleksander Norman va robo-odyssey jamoasi | MIT | [6 fayl](public/prints/arm.zip) |
+| Gusenitsali tank | [TRIP shassisi](https://github.com/DavDori/TRIP-Tracked-Robot/tree/3569e35497b35825dc060cb4eca3eab00b991b88) — DavDori · TRIP | Apache-2.0 | [6 fayl](public/prints/tank.zip) |
+| Mini robot | [Walk-chan roboti](https://github.com/tomorrow56/M5Stack_Walk-chan/tree/0de15759cfe325ab7294463f98b0413ab1b5c5bd) — ThousanDIY | MIT | [11 fayl](public/prints/bot.zip) |
+| Ob-havo stansiyasi | [RoomState korpusi](https://github.com/thozoz/roomstate/tree/35fe48de854964f787a37464243d430e9f1e6777) — thozoz © 2026 | CC BY 4.0 | [4 fayl](public/prints/weather.zip) |
+| FPV mini dron | [FPV X-rama](https://github.com/AmitBatsri/custom-fpv-quadcopter/tree/f8e9c84ccc93169168116faaadfb66638792dc3c) — AmitBatsri | MIT | [4 fayl](public/prints/drone.zip) |
+| Ultratovushli radar | [Sonar tayanchi](https://github.com/tchovardas/arduino-sonar-radar/tree/f16667d9931be1b707c383980f553fdaa00f0ac4) — Theodosios Chovardas | MIT | [2 fayl](public/prints/radar.zip) |
+| Aqlli svetofor | [Svetofor korpusi](https://github.com/kocyunus/traffic-light-arduino/tree/2b874ba6677a232205b560dad0732d61113cd7e0) — Yunus Koç | MIT | [4 fayl](public/prints/light.zip) |
+
+STL fayllarni millimetrda 100% masshtab bilan oching. Har bir loyihada ko‘rsatilgan platani, mexanik o‘lchamlarni va bosma stoliga sig‘ishini tekshiring. Masalan, Walk-chan beshta servo bilan ishlaydi, RoomState korpusi esa ESP32-C3 Super Mini uchun. Dron ramasi faqat o‘quv maketi uchun. Geometriya dasturiy tekshirildi, jismoniy bosma va yig‘ish sinovlari o‘tkazilmadi.
+
+`python tools/check_prints.py` katalogdan barcha ZIP va STL fayllarni yuklab, baytma-bayt asl nusxaga solishtiradi. Ishlayotgan server manzilini `LEMASE_URL` bilan belgilang.

@@ -14,7 +14,7 @@ import {
   ChevronDown,
   Check,
   ChevronLeft,
-  Move3d,
+  Printer,
   Flame,
   ArrowLeft,
   ListChecks,
@@ -35,6 +35,7 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/manrope";
 import { Wiring, color as wireColor } from "./Wiring";
 import "./style.css";
+import { PrintLink, PrintDialog } from "./Printing";
 const Viewer = lazy(() => import("./Viewer"));
 const pages = [
   ["home", "Loyihalar", LayoutGrid],
@@ -420,6 +421,7 @@ function Catalog({
                   <Level p={p} />
                   <Save p={p} store={store} />
                   <img src={model(p)} alt="" className={p.id} />
+                  <PrintLink p={p} open={store.print} compact />
                 </div>
                 <div className="card-info">
                   <div className="chipline">
@@ -479,7 +481,7 @@ function Scene({ p, focus, pick, full }) {
     </Suspense>
   );
 }
-function Modal({ p, close, start, focus, pick }) {
+function Modal({ p, close, start, focus, pick, print }) {
   const d = useRef();
   useEffect(() => {
     const dialog = d.current;
@@ -504,10 +506,10 @@ function Modal({ p, close, start, focus, pick }) {
         <Scene {...{ p, focus, pick }} full />
       </div>
       <div className="row">
-        <span className="hint">
-          <Move3d />
-          Aylantirish uchun suring
-        </span>
+        <button className="open-print" onClick={() => print(p)}>
+          <Printer />
+          3D chop etish
+        </button>
         <button className="primary" onClick={start}>
           {location.hash.includes("/") ? "Darsga qaytish" : "Loyihani boshlash"}{" "}
           <ArrowRight />
@@ -649,6 +651,7 @@ function Lesson({ store, p, back, saveProgress }) {
                   </button>
                 ))}
               </div>
+              <PrintLink p={p} open={store.print} />
             </>
           )}
         </div>
@@ -805,6 +808,7 @@ function App() {
     [q, setQ] = useState(""),
     [index, setIndex] = useState(0),
     [modal, view] = useState(null),
+    [printProject, print] = useState(null),
     [highlight, pick] = useState("");
   const [path, id] = route.split("/"),
     page = pages.some((x) => x[0] === path) ? path : "home",
@@ -813,6 +817,7 @@ function App() {
     function change() {
       routeTo(location.hash.slice(1) || "home");
       view(null);
+      print(null);
       window.scrollTo(0, 0);
     }
     window.addEventListener("hashchange", change);
@@ -831,6 +836,7 @@ function App() {
     location.hash = to;
   };
   const store = {
+    print,
     saved,
     progress,
     toggle: (id) => setSaved(toggled(saved, id)),
@@ -876,9 +882,13 @@ function App() {
           />
         )}
       </main>
+      {printProject && (
+        <PrintDialog p={printProject} close={() => print(null)} />
+      )}
       {modal && (
         <Modal
           p={modal}
+          print={print}
           close={() => view(null)}
           start={() => {
             if (!p) store.open(modal);
