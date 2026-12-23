@@ -100,6 +100,7 @@ export function photo(p, i) {
   const key = p.photos?.[i];
   if (key?.startsWith("/api/files/")) return key;
   if (!key) return null;
+  if (key.endsWith(".webp")) return "./parts/" + key;
   return key.includes("-")
     ? "./parts/" + key + ".jpg"
     : "./boards/" + key + (key === "pi" ? ".png" : ".jpg");
@@ -133,7 +134,11 @@ export function Reference({ p }) {
         Rasmlar namuna. Model va pinlarni xariddan avval tekshiring.
       </small>{" "}
       <a href="https://learn.adafruit.com/" target="_blank" rel="noreferrer">
-        © Adafruit Industries ↗
+        Adafruit ↗
+      </a>{" "}
+      ·{" "}
+      <a href="./parts/SOURCES.txt" target="_blank" rel="noreferrer">
+        Foto manbalari ↗
       </a>
     </div>
   );

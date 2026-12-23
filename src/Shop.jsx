@@ -19,17 +19,11 @@ import { api } from "./Account";
 import "./shop.css";
 const categories = { print: "3D bosma", sensor: "Sensorlar" };
 import { lang, t } from "./i18n/translate";
-const rate = 12058.04;
-function Money({ amount, currency }) {
-  const uzs = new Intl.NumberFormat("uz-UZ").format(amount) + " UZS";
-  const usd = "$" + (amount / rate).toFixed(2);
-  return (
-    <span className="money">
-      {currency === "USD" ? usd : uzs}
-      <small>{currency === "USD" ? uzs : usd}</small>
-    </span>
-  );
-}
+const money = (amount) => (
+  <span className="money">
+    {new Intl.NumberFormat("uz-UZ").format(amount)} UZS
+  </span>
+);
 const status = {
   new: "Yangi",
   confirmed: "Tasdiqlandi",
@@ -39,7 +33,6 @@ const status = {
 };
 const endpoint = "shop/products";
 function ProductForm({ item, save, back, busy }) {
-  const [usd, setUsd] = useState("");
   const [p, set] = useState({ ...item, previous: item.available }),
     [file, pick] = useState(null);
   const [preview, show] = useState("");
@@ -127,22 +120,7 @@ function ProductForm({ item, save, back, busy }) {
           />
         </label>
         <div className="shop-pair">
-          <div onChange={() => setUsd("")}>
-            {field("price", "Narxi (so‘m)", "number")}
-          </div>
-          <label>
-            USD
-            <input
-              type="number"
-              min="0"
-              step="0.01"
-              value={usd || (p.price ? (p.price / rate).toFixed(2) : "")}
-              onChange={(e) => {
-                setUsd(e.target.value);
-                set({ ...p, price: Math.round(+e.target.value * rate) });
-              }}
-            />
-          </label>
+          {field("price", "Narxi (so‘m)", "number")}
           {field("available", "Qoldiq (dona)", "number")}
         </div>
         <label className="shop-tick">
@@ -233,14 +211,6 @@ export default function Shop({ data, manage = false, q = "" }) {
     edit(p);
   }
   const visible = (products || []).filter((p) => manage || p.published);
-  const [currency, setCurrency] = useState(() => {
-    try {
-      return localStorage.getItem("lemase:currency") || "UZS";
-    } catch {
-      return "UZS";
-    }
-  });
-  const money = (amount) => <Money amount={amount} currency={currency} />;
   const items = visible
     .filter(
       (p) =>
@@ -409,32 +379,6 @@ export default function Shop({ data, manage = false, q = "" }) {
             Savat · {count}
           </button>
         )}
-      </div>
-      <div className="fx">
-        <div>
-          {["UZS", "USD"].map((c) => (
-            <button
-              key={c}
-              aria-pressed={currency === c}
-              onClick={() => {
-                setCurrency(c);
-                try {
-                  localStorage.setItem("lemase:currency", c);
-                } catch {}
-              }}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
-        <a
-          href="https://cbu.uz/uz/arkhiv-kursov-valyut/"
-          target="_blank"
-          rel="noreferrer"
-        >
-          1 USD ≈ 12 058,04 UZS · 23.12.2026
-        </a>
-        <span>Hisob-kitob so‘mda</span>
       </div>
       {error && (
         <div role="alert">

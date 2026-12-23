@@ -1,3 +1,4 @@
+import { learning } from "./learning.js";
 import { assets } from "../src/partPhotos.js";
 import { studio, geometry } from "./studio.js";
 import { shop } from "./shop.js";
@@ -78,14 +79,26 @@ async function catalog(db) {
     .prepare("SELECT * FROM materials ORDER BY updated")
     .all();
   for (const row of results) {
-    if (row.body)
+    if (row.body) {
+      const saved = JSON.parse(row.body);
+      const original = originals.find(
+        (x) => x.id === (saved.template || row.id),
+      );
+      if (original?.photos && !saved.photosVersion)
+        saved.photos = saved.parts.map(
+          (part, i) =>
+            saved.photos?.[i] ??
+            original.photos[
+              original.parts.findIndex((r) => r[1] === part[1])
+            ] ??
+            null,
+        );
       items.set(row.id, {
-        photos: assets[row.id],
-        ...JSON.parse(row.body),
+        ...saved,
         version: row.version,
         updated: row.updated,
       });
-    else items.delete(row.id);
+    } else items.delete(row.id);
   }
   const ranks = new Map();
   for (const row of (await db.prepare("SELECT * FROM ordering").all()).results)
@@ -206,6 +219,7 @@ function clean(record) {
     p.steps = tuples("steps", [opt, text, text, opt], 1);
     p.wires = tuples("wires", [text, text, text]);
     p.parts = tuples("parts", [opt, text, (v) => num(v, 1, 10000)]);
+    p.photosVersion = 1;
     p.photos = p.parts.map((_, i) => {
       const key = record.photos?.[i];
       if (!key) return null;
@@ -293,6 +307,16 @@ async function api(req, env, authenticate, trace) {
       .prepare("SELECT * FROM members WHERE id=?")
       .bind(actor.id)
       .first());
+  if (path === "/api/quiz")
+    return learning({
+      db,
+      profile,
+      items: await catalog(db),
+      method,
+      input: method === "POST" ? await body(req) : {},
+      json,
+      check: requireOk,
+    });
   const owner = role(actor, env),
     access = owner ? "admin" : profile?.role || "student",
     admin = access === "admin",

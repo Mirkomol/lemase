@@ -845,5 +845,11 @@
   "O‘qituvchi faqat qoralama saqlaydi.": "Преподаватель может сохранять только черновики.",
   "Fayl darsga yoki uning versiyasiga biriktirilgan yoki allaqachon o‘chirilgan.": "Файл привязан к уроку или версии либо уже удалён.",
   "Asosiy darsni UZ bo‘limida tahrirlang. Bo‘sh tarjimalar uchun mavjud matn ishlatiladi.": "Редактируйте оригинал в UZ. Для пустых переводов используется существующий текст.",
-  "Barcha qadamlar bajarilgach sinang": "Попробуйте после завершения всех шагов"
+  "Barcha qadamlar bajarilgach sinang": "Попробуйте после завершения всех шагов",
+  "Laboratoriya": "Лаборатория",
+  "Testlar": "Тесты",
+  "Sertifikatlar": "Сертификаты",
+  "AI ustoz": "ИИ-наставник",
+  "Test ishlash": "Пройти тест",
+  "Foto manbalari ↗": "Источники фото ↗"
 }

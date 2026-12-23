@@ -1,0 +1,25 @@
+# Detal fotosuratlari
+
+Fotosuratlar komponent turlarini tushuntiruvchi namunalar. Ayrim qatorlarda to‘plamning asosiy qismi ko‘rsatiladi. Quvvat, o‘lcham, pinlar va moslikni darsdagi talablar va ishlab chiqaruvchi hujjatlari bilan tekshiring.
+
+- [case.webp · www.adafruit.com](https://www.adafruit.com/images/480x360/903-00.jpg)
+- [four.webp · a.pololu-files.com](https://a.pololu-files.com/picture/0J2895.1200x627.jpg?b44e881f41aba3449da893fd903d2e56)
+- [frame21.webp · geprc.com](https://geprc.com/wp-content/uploads/2025/03/2_DeMain_0075-1-600x600.jpg)
+- [micro.webp · betafpv.com](https://betafpv.com/cdn/shop/products/74b96dbb2d19db9758ba306fc55ad040_81ebf601-a1db-4526-9a6f-a4e50c646572_1200x630.jpg?v=1666251815)
+- [motors.webp · betafpv.com](https://betafpv.com/cdn/shop/files/1102_Brushless_Motors_2026_4PCS_1200x630.jpg?v=1782984889)
+- [nano.webp · store.arduino.cc](https://store.arduino.cc/cdn/shop/files/A000005_03.front_1200x900.jpg?v=1777476619)
+- [pack.webp · www.adafruit.com](https://www.adafruit.com/images/480x360/830-07.jpg)
+- [pan2.webp · cdn-shop.adafruit.com](https://cdn-shop.adafruit.com/640x480/1967-02.jpg)
+- [pisloth.webp · cdn.shopify.com](https://cdn.shopify.com/s/files/1/0474/7729/3217/products/sunfounder-without-battery-charger-raspberry-pi-robot-kit-pisloth-for-raspberry-pi-4b-3b-3b-zero-2w-28811890262251.jpg?v=1768446874)
+- [power3.webp · www.adafruit.com](https://www.adafruit.com/images/480x360/276-06.jpg)
+- [power5.webp · www.adafruit.com](https://www.adafruit.com/images/480x360/1466-10.jpg)
+- [prop.webp · betafpv.com](https://betafpv.com/cdn/shop/products/1_39478ed0-38be-4c73-aced-e5aa5c5abca4_1200x630.jpg?v=1563447349)
+- [pwr5.webp · cdn-shop.adafruit.com](https://cdn-shop.adafruit.com/640x480/4880-00.jpg)
+- [realarm.webp · www.waveshare.com](https://www.waveshare.com/media/catalog/product/cache/1/image/560x560/9df78eab33525d08d6e5fb8d27136e95/r/o/roarm-m2-s-1.jpg)
+- [realbat.webp · www.racedayquads.com](https://www.racedayquads.com/cdn/shop/files/gnb-rdq-series-14-8v-4s-5500mah-14-8v-70c-lipo-xt60-battery-30720388857969.jpg?v=1762442739)
+- [stack.webp · cdn11.bigcommerce.com](https://cdn11.bigcommerce.com/s-fhxxhuiq8q/products/226/images/1244/SB_f405mini-12__87958.1696500182.386.513.jpg?c=2)
+- [track3.webp · a.pololu-files.com](https://a.pololu-files.com/picture/0J6590.1200x627.jpg?089ad6fc44b565af59f3d8f3ec7cc70a)
+- [usb.webp · www.adafruit.com](https://www.adafruit.com/images/480x360/501-08.jpg)
+- [usbc.webp · www.adafruit.com](https://www.adafruit.com/images/480x360/4298-04.jpg)
+- [wheel.webp · www.adafruit.com](https://www.adafruit.com/images/480x360/3766-00.jpg)
+- [wheels.webp · a.pololu-files.com](https://a.pololu-files.com/picture/0J3533.1200x627.jpg?2587b5adeef7a232076d64ff1d0a5e99)

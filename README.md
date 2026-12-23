@@ -109,9 +109,9 @@ Narx serverda qayta hisoblanadi. Mavjud qoldiqdan buyurtma soni bir martada band
 
 ## Tillar va valyuta
 
-UZ, RU va EN menyusi interfeys va mavjud darslar tilini o‘zgartiradi. Birinchi ochilishda o‘zbek tili tanlanadi. Til va valyuta shu brauzerda saqlanadi. Yangi matnlar kiritilgan tilda ko‘rinadi. Qo‘shimcha tarjimalar uchun `src/i18n/en.json` va `src/i18n/ru.json` lug‘atlariga asl matnni kalit sifatida qo‘shing. Texnik tarjimalarni ishlatishdan avval tekshiring.
+UZ, RU va EN menyusi interfeys va mavjud darslar tilini o‘zgartiradi. Birinchi ochilishda o‘zbek tili tanlanadi. Til shu brauzerda saqlanadi. Yangi matnlar kiritilgan tilda ko‘rinadi. Qo‘shimcha tarjimalar uchun `src/i18n/en.json` va `src/i18n/ru.json` lug‘atlariga asl matnni kalit sifatida qo‘shing. Texnik tarjimalarni ishlatishdan avval tekshiring.
 
-Do‘kon UZS va USD ni birga ko‘rsatadi. Asosiy narx va buyurtma summasi butun so‘mda saqlanadi. USD taxminiy qiymati uchun [Markaziy bank](https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/) 23.12.2026 kuni bergan 12 058,04 so‘mlik kurs ishlatiladi. Bu avtomatik yangilanmaydi. Kursni yangilashda `src/Shop.jsx` ichidagi rate va ko‘rsatilgan sanani birga almashtiring.
+Do‘konda narxlar va buyurtmalar faqat so‘mda (UZS) hisoblanadi.
 
 ## Docker Compose
 
@@ -175,4 +175,14 @@ Rasm brauzerda 1600 px gacha va WebP 85% sifatda optimallashtiriladi. Kichikroq 
 - [Raspberry Pi kamerasi](https://www.raspberrypi.com/documentation/computers/camera_software.html#rpicam-hello), [harorat](https://www.raspberrypi.com/documentation/computers/os.html#measure_temp)
 - [TB6612](https://learn.adafruit.com/adafruit-tb6612-h-bridge-dc-stepper-motor-driver-breakout/pinouts), [DHT22](https://learn.adafruit.com/dht/overview), [ultratovush](https://learn.adafruit.com/distance-measurement-ultrasound-hcsr04), [Betaflight xavfsizligi](https://betaflight.com/docs/wiki/guides/current/Safety)
 
-Logotip [egasi taqdim etgan rasm](https://chatgpt.com/s/m_6b2bb27995f081918a4583f11f89a879) asosida moslashtirildi. `public/parts` ichidagi namunaviy suratlar © Adafruit Industries. Manba URL shakli `https://cdn-shop.adafruit.com/640x480/<fayl nomi>`. [Servo va simlar](https://learn.adafruit.com/adafruit-arduino-lesson-14-servo-motors/parts), [LED](https://learn.adafruit.com/adafruit-arduino-lesson-2-leds/parts). Suratlar aniq mahsulot komplektatsiyasini kafolatlamaydi. Tijoriy tarqatishdan oldin foydalanish huquqlarini tekshiring yoki o‘z suratlaringizni yuklang.
+Logotip [egasi taqdim etgan rasm](https://chatgpt.com/s/m_6b2bb27995f081918a4583f11f89a879) asosida moslashtirildi. `public/parts` ichidagi dastlabki JPG fotosuratlar © Adafruit Industries. Manba URL shakli `https://cdn-shop.adafruit.com/640x480/<fayl nomi>`. [Servo va simlar](https://learn.adafruit.com/adafruit-arduino-lesson-14-servo-motors/parts), [LED](https://learn.adafruit.com/adafruit-arduino-lesson-2-leds/parts). Suratlar aniq mahsulot komplektatsiyasini kafolatlamaydi. Tijoriy tarqatishdan oldin foydalanish huquqlarini tekshiring yoki o‘z suratlaringizni yuklang.
+
+## Laboratoriya va baholash
+
+- `/#lab` — LED zanjiri va servo PWM tajribalari. Ikki terminalni tanlab sim ulang. Ulangan terminalni qayta bosish simni uzadi. Namunaviy zanjir uchun + → R1, R2 → A, K → −. 5 V manba, 330 Ω rezistor va 2 V LED bilan tok taxminan 9,1 mA. Servo modelida 50 Hz signalning 1000–2000 μs oralig‘i 0–180° ga chiziqli o‘giriladi. Bu soddalashtirilgan mashqlar. Haqiqiy komponent parametrlari turlicha.
+- `/#lab/quiz` — asosiy 11 ta dars uchun 33 savol, har bir to‘g‘ri javob 10 ball. Mehmon rejimi mashq uchun. Profilga kirilganda eng yaxshi natija saqlanadi. Takroriy topshirish ballni jamlamaydi. Yangi darslarga test qo‘shish uchun `server/learning.js` dagi bankka dars ID bo‘yicha uch tildagi savollarni qo‘shing.
+- `/#lab/awards` — 3/3 natija uchun ism, dars, sana va noyob ID bilan Lemase test sertifikati. Brauzerning chop etish oynasidan PDF sifatida saqlang. Bu dars testiga oid ichki hujjat.
+- `/#lab/mentor` — AI ustoz maketi. Model, tarmoq so‘rovi va chat tarixi yo‘q.
+- `drizzle/0003_learning.sql` baholar va sertifikatlar jadvalini qo‘shadi. Lokal Docker serveri migratsiyani boshlanishda bajaradi. Yangilashdan oldin ma’lumotlar hajmini zaxiralang.
+
+8 loyihadagi barcha 46 ta detal qatorida fotosurat bor. [Qo‘shimcha fotosuratlar va manbalar](public/parts/SOURCES.txt) orasida Adafruit, Arduino, Pololu, Waveshare, SunFounder, GEPRC, BETAFPV, SpeedyBee va RaceDayQuads bor. Ayrim suratlar komponent turini yoki to‘plamning asosiy qismini ko‘rsatadi. Xaridda darsdagi kuchlanish, tok, o‘lcham va ulanishlarni tekshiring. Savdo uchun alohida ishlatishdan avval manbaning litsenziya shartlarini tekshiring.

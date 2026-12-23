@@ -2007,3 +2007,81 @@ dialog::backdrop {
 .trial p {
   color: #35344c;
 }
+.academy-access,
+.lab-links {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.academy-access a,
+.lab-links a,
+.lesson-quiz {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 8px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: #35324f;
+  font-weight: 650;
+  font-size: 15px;
+}
+.academy-access svg,
+.lab-links svg,
+.lesson-quiz svg {
+  width: 21px;
+  height: 21px;
+  color: #6b49ea;
+}
+.academy-access a:nth-child(2) svg,
+.lab-links a:nth-child(2) svg {
+  color: #008877;
+}
+.academy-access a:nth-child(3) svg,
+.lab-links a:nth-child(3) svg {
+  color: #d27808;
+}
+.academy-access a:last-child svg,
+.lab-links a:last-child svg {
+  color: #b63882;
+}
+.academy-access a:hover,
+.lab-links a:hover,
+.lab-links a[aria-current] {
+  border-color: #b6a2ff;
+  background: #f1edff;
+  color: #5433d3;
+}
+.lesson-quiz {
+  margin-top: 12px;
+  order: 5;
+  color: var(--accent);
+}
+.part .part-photo {
+  object-fit: contain;
+  background: #f6f6fb;
+}
+@media (max-width: 720px) {
+  .academy-access,
+  .lab-links {
+    gap: 5px;
+    margin-bottom: 14px;
+  }
+  .academy-access a,
+  .lab-links a {
+    padding: 10px 1px;
+    flex-direction: column;
+    gap: 6px;
+    font-size: clamp(10px, 2.65vw, 13px);
+    letter-spacing: -0.4px;
+    border-radius: 12px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .lesson-quiz {
+    width: 100%;
+  }
+}

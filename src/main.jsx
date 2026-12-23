@@ -46,6 +46,30 @@ import { IntroList, IntroLesson } from "./Intro";
 import { Practice, Reference, photo } from "./Practice";
 import { PrintLink, PrintDialog } from "./Printing";
 const Viewer = lazy(() => import("./Viewer"));
+import {
+  FlaskConical,
+  BrainCircuit,
+  MessagesSquare,
+  Trophy,
+} from "lucide-react";
+const Academy = lazy(() => import("./Academy"));
+function Shortcuts() {
+  return (
+    <div className="academy-access">
+      {[
+        ["lab", "Laboratoriya", FlaskConical],
+        ["lab/quiz", "Testlar", BrainCircuit],
+        ["lab/awards", "Sertifikatlar", Trophy],
+        ["lab/mentor", "AI ustoz", MessagesSquare],
+      ].map(([route, label, Icon]) => (
+        <a key={route} href={"#" + route}>
+          <Icon />
+          {t(label)}
+        </a>
+      ))}
+    </div>
+  );
+}
 const Shop = lazy(() => import("./Shop"));
 const pages = [
   ["home", "Loyihalar", LayoutGrid],
@@ -382,6 +406,7 @@ function Catalog({
   const n = filter.level.length + filter.time.length;
   return (
     <>
+      {(home || page === "learn") && !q && <Shortcuts />}
       {home && !q && <Hero {...{ store, index, setIndex }} />}
       {home && !q && !!introductions.length && (
         <IntroList courses={introductions} store={store} />
@@ -685,6 +710,11 @@ function Lesson({ store, p, back, saveProgress }) {
                 ))}
               </div>
               <PrintLink p={p} open={store.print} />
+              {store.quiz && !p.id.startsWith("p-") && (
+                <a className="lesson-quiz" href={"#lab/" + p.id}>
+                  <BrainCircuit /> Test ishlash
+                </a>
+              )}
             </>
           )}
         </div>
@@ -726,6 +756,11 @@ function Lesson({ store, p, back, saveProgress }) {
                 <div className="blank">
                   <CheckCircle2 />
                   <h3>Dars tugallandi!</h3>
+                  {store.quiz && !p.id.startsWith("p-") && (
+                    <a className="primary" href={"#lab/" + p.id}>
+                      Test ishlash
+                    </a>
+                  )}
                   <p>{p.title} loyihasining barcha bosqichlaridan o‘tdingiz.</p>
                   <button className="primary" onClick={back}>
                     Loyihalarga qaytish
@@ -923,13 +958,18 @@ function App({ data, reload }) {
     [highlight, pick] = useState("");
   const [path, id] = route.split("/"),
     page =
-      path === "admin"
-        ? "admin"
+      path === "admin" || path === "lab"
+        ? path
         : pages.some((x) => x[0] === path)
           ? path
           : "home",
-    intro = page !== "admin" && introductions.find((x) => x.id === id),
-    p = intro || (page !== "admin" && projects.find((x) => x.id === id));
+    intro =
+      page !== "admin" &&
+      page !== "lab" &&
+      introductions.find((x) => x.id === id),
+    p =
+      intro ||
+      (page !== "admin" && page !== "lab" && projects.find((x) => x.id === id));
   useEffect(() => {
     function change() {
       routeTo(location.hash.slice(1) || "home");
@@ -943,8 +983,11 @@ function App({ data, reload }) {
   const saveProgress = (id, val) => setProgress((pr) => ({ ...pr, [id]: val }));
   useEffect(() => {
     document.title =
-      t(p?.title || pages.find((x) => x[0] === page)?.[1] || "Admin paneli") +
-      " · Lemase";
+      t(
+        page === "lab"
+          ? "Laboratoriya"
+          : p?.title || pages.find((x) => x[0] === page)?.[1] || "Admin paneli",
+      ) + " · Lemase";
     if (p && !progress[p.id]) saveProgress(p.id, { index: 0, done: false });
   }, [route]);
   const go = (to) => {
@@ -960,6 +1003,7 @@ function App({ data, reload }) {
     go,
     saved,
     progress,
+    quiz: true,
     toggle: (id) => setSaved(toggled(saved, id)),
     open: (p) => {
       setQ("");
@@ -978,17 +1022,21 @@ function App({ data, reload }) {
       <Header
         {...{ page, go, q, progress, data }}
         search={(v) => {
-          if (page === "admin") location.hash = "home";
+          if (page === "admin" || page === "lab") location.hash = "home";
           else if (p) location.hash = page;
           setQ(v);
         }}
       />
       {warning}
       <main className="wrap">
-        {page === "shop" ||
-        (page === "admin" &&
-          (data.user?.role === "seller" ||
-            (id === "shop" && data.user?.admin))) ? (
+        {page === "lab" ? (
+          <Suspense fallback={<p>…</p>}>
+            <Academy id={id} items={translated} user={data.user} />
+          </Suspense>
+        ) : page === "shop" ||
+          (page === "admin" &&
+            (data.user?.role === "seller" ||
+              (id === "shop" && data.user?.admin))) ? (
           <Suspense fallback={<p>Yuklanmoqda…</p>}>
             <Shop key={page} data={data} manage={page === "admin"} q={q} />
           </Suspense>

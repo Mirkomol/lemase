@@ -845,5 +845,11 @@
   "O‘qituvchi faqat qoralama saqlaydi.": "Teachers can save drafts only.",
   "Fayl darsga yoki uning versiyasiga biriktirilgan yoki allaqachon o‘chirilgan.": "The file is used by a lesson or revision, or has been deleted.",
   "Asosiy darsni UZ bo‘limida tahrirlang. Bo‘sh tarjimalar uchun mavjud matn ishlatiladi.": "Edit the original lesson in UZ. Blank translations use existing text.",
-  "Barcha qadamlar bajarilgach sinang": "Try after completing all steps"
+  "Barcha qadamlar bajarilgach sinang": "Try after completing all steps",
+  "Laboratoriya": "Lab",
+  "Testlar": "Quizzes",
+  "Sertifikatlar": "Certificates",
+  "AI ustoz": "AI tutor",
+  "Test ishlash": "Take quiz",
+  "Foto manbalari ↗": "Photo credits ↗"
 }

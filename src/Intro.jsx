@@ -265,6 +265,11 @@ export function IntroLesson({ p, store, saveProgress, back }) {
             <div className="intro-finish">
               <CheckCircle2 />
               <h2>Dars tugallandi!</h2>
+              {store.quiz && !p.id.startsWith("p-") && (
+                <a className="primary" href={"#lab/" + p.id}>
+                  Test ishlash
+                </a>
+              )}
               <p>{p.project} loyihasining barcha qadamlarini o‘tdingiz.</p>
               <a
                 className="primary"
@@ -361,6 +366,11 @@ export function IntroLesson({ p, store, saveProgress, back }) {
                     <strong>Ishlamasa, nima qilamiz?</strong>
                     <p>{p.fix}</p>
                     <Practice p={p} />
+                    {store.quiz && !p.id.startsWith("p-") && (
+                      <a className="lesson-quiz" href={"#lab/" + p.id}>
+                        Test ishlash
+                      </a>
+                    )}
                   </>
                 )}
               </div>
