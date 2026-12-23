@@ -4,14 +4,33 @@ Lemase — o‘zbek tilida elektronika va robototexnikani 3D modellar yordamida 
 
 ## Ishga tushirish
 
-Node.js 22.12+ va npm kerak. Repozitoriy ildizida quyidagi buyruqlarni bajaring.
+Node.js 24 LTS va npm kerak. Repozitoriy ildizida quyidagi buyruqlarni bajaring.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-`npm run build` statik saytni `dist/` ichiga yig‘adi. `npm run preview` shu nusxani lokal serverda ochadi. Ilova hash manzillardan foydalanadi, masalan `/#home/car`. Kirish hisobi, tashqi API yoki maxfiy kalit talab qilinmaydi. Saqlangan loyihalar va natijalar faqat joriy brauzerning localStorage xotirasida turadi.
+Ilova brauzer va server qismlaridan iborat. `npm run build` brauzer fayllarini yig‘adi. `npm run preview` mahalliy API bilan ishlaydi. Faqat `dist/` nusxasini statik hostingga joylash yetarli emas.
+
+## Hisob va admin paneli
+
+**ChatGPT Sites** kirishni boshqaradi. Hisob menyusidagi **Ro‘yxatdan o‘tish** orqali ismingizni saqlang. **Chiqish** Sites sessiyasini tugatadi. Yopiq sayt yana ochilganda qayta kirish talab qilinadi. Foydalanuvchi identifikatori va sayt egasining serverdagi maxfiy `OWNER_EMAIL` qiymati orqali admin tekshiriladi. Faqat Sites tomonidan tasdiqlangan so‘rovlarda ushbu sarlavhalarga ishoning. Sayt auditoriyasi alohida sozlanadi.
+
+**Mahalliy nusxa** alohida ishlaydi. **Kirish** orqali email va parol bilan hisob yarating. O‘z emailingizni quyidagi namunaga qo‘yib, server terminalida admin huquqini bering. Sahifani yangilang.
+
+```sh
+npm run admin -- ism@example.com
+npm test
+```
+
+Mahalliy SQLite bazasi va yuklamalar loyiha papkasidan tashqarida `../.lemase-data/` ichida saqlanadi. Parollar scrypt bilan xeshlanadi. Mahalliy Vite serverini ochiq internetga chiqarmang. Sites varianti uchun `server/build-site.js` Worker va brauzer fayllarini alohida yig‘adi. Hosting manifestida D1 uchun `DB`, R2 uchun `BUCKET` kerak. `drizzle/` ichidagi sxema migratsiyasini nashr qilishda Sites qo‘llaydi.
+
+**Admin paneli** (`/#admin`) orqali loyihalar va kirish darslarini yarating, tahrirlang, nashr qiling, qoralamaga qaytaring yoki o‘chiring. Dastlabki 11 dars ham tahrirlanadi. Qadamlar va simlar tartibini, kodni, detallar sonini va rasm belgilarini o‘zgartiring. Nomi va majburiy maydonlari to‘ldirilgan materialni muqovasiz qoralama saqlash mumkin. Nashr uchun yangi materialga muqova kerak.
+
+**Fayllar** bo‘limi JPG, PNG, WebP, ichki resursli GLB 2.0, STL va ZIP yuklamalarini qabul qiladi. Har biri 25 MB gacha. Bog‘langan faylni o‘chirishdan oldin uni tegishli darslardan ajrating. Yangi STL va ZIP fayllari bevosita yuklab olinadi. Dastlabki bosma to‘plamlar uchun interaktiv ko‘rish saqlangan.
+
+**Foydalanuvchilar** bo‘limida o‘quvchi profilini oldindan qo‘shish, ismini o‘zgartirish va natijalari bilan o‘chirish mumkin. Profil ochish saytga kirish huquqini bermaydi. Profilni o‘chirish ChatGPT yoki mahalliy kirish hisobini o‘chirmaydi. Profil egalari uchun natijalar serverga, mehmonlar uchun brauzerga yoziladi.
 
 ## Kirish darslari
 

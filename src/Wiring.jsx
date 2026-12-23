@@ -1,4 +1,5 @@
 import React from "react";
+import { lessons } from "./lessons";
 // Every connection maps to an explanation in lessons.js. Each tuple is
 // [wire index, source pin, destination pin, optional wire colour].
 const diagrams = {
@@ -202,7 +203,12 @@ export function color(a, i) {
       : ["#7853e6", "#009d83", "#da8706", "#2787e8"][i % 4];
 }
 export function Wiring({ p, sel, choose, lesson }) {
-  const sections = diagrams[p.id];
+  const sections =
+    diagrams[p.id] &&
+    JSON.stringify(lessons[p.id].wires.map((w) => w.slice(0, 2))) ===
+      JSON.stringify(p.wires.map((w) => w.slice(0, 2)))
+      ? diagrams[p.id]
+      : [[p.board, "Ulanish", p.wires.map(([a, b], i) => [i, a, b])]];
   let y = 0;
   const height = sections.reduce(
     (h, [, , list]) => h + 64 + list.length * 34,

@@ -23,6 +23,19 @@ const lengthText = ({ files, bytes }) =>
 
 export function PrintLink({ p, open, compact = false }) {
   const kit = kits[p.id];
+  if (p.print)
+    return (
+      <a
+        className={compact ? "print-mini" : "print-link"}
+        href={p.print}
+        download={p.id + "." + p.print.split(".").pop()}
+      >
+        <Download />
+        {p.print.endsWith(".zip") ? "ZIP" : "STL"}
+        {!compact && " yuklash"}
+      </a>
+    );
+  if (!kit || p.hideKit) return null;
   if (compact)
     return (
       <button

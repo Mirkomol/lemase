@@ -19,7 +19,7 @@ import { Save, CodeBlock } from "./LessonControls";
 import "./intro.css";
 
 const labels = ["Tanishuv", "Tayyorlash", "Dasturlash", "Sinov"];
-const photo = (p) => window.lemaseBoards?.[p.file] ?? "./boards/" + p.file;
+const photo = (p) => p.cover || "./boards/" + p.file;
 const style = (p) => ({ "--tint": p.tint, "--ink": p.ink });
 
 export function IntroList({ courses, store, expanded = false }) {
@@ -153,27 +153,33 @@ function PhotoGuide({ p }) {
           </h3>
           <p>{detail}</p>
         </div>
-        <small>
-          Foto ·{" "}
-          <a
-            href={"https://commons.wikimedia.org/wiki/File:" + p.source}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {p.artist}
-          </a>{" "}
-          ·{" "}
-          <a
-            href={
-              "https://creativecommons.org/" +
-              (p.shareAlike ? "licenses/by-sa/4.0/" : "publicdomain/zero/1.0/")
-            }
-            target="_blank"
-            rel="noreferrer"
-          >
-            {p.shareAlike ? "CC BY-SA 4.0" : "CC0"}
-          </a>
-        </small>
+        {p.cover ? (
+          <small>{p.credit}</small>
+        ) : (
+          <small>
+            Foto ·{" "}
+            <a
+              href={"https://commons.wikimedia.org/wiki/File:" + p.source}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {p.artist}
+            </a>{" "}
+            ·{" "}
+            <a
+              href={
+                "https://creativecommons.org/" +
+                (p.shareAlike
+                  ? "licenses/by-sa/4.0/"
+                  : "publicdomain/zero/1.0/")
+              }
+              target="_blank"
+              rel="noreferrer"
+            >
+              {p.shareAlike ? "CC BY-SA 4.0" : "CC0"}
+            </a>
+          </small>
+        )}
       </figcaption>
     </figure>
   );
@@ -315,14 +321,16 @@ export function IntroLesson({ p, store, saveProgress, back }) {
                 {index === 1 && (
                   <>
                     <h2>Platani ishga tayyorlaymiz</h2>
-                    <a
-                      className="plain"
-                      href={p.url}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {p.tool} dasturini yuklab olish <ExternalLink />
-                    </a>
+                    {p.url && (
+                      <a
+                        className="plain"
+                        href={p.url}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {p.tool} dasturini yuklab olish <ExternalLink />
+                      </a>
+                    )}
                     <ol>
                       {p.setup.map((step, i) => (
                         <li key={i}>
@@ -346,7 +354,7 @@ export function IntroLesson({ p, store, saveProgress, back }) {
                   <>
                     <h2>Natijani tekshiring</h2>
                     <p>{p.test}</p>
-                    <Experiment id={p.id} />
+                    {p.experiment && <Experiment id={p.experiment} />}
                     <strong>Ishlamasa, nima qilamiz?</strong>
                     <p>{p.fix}</p>
                   </>

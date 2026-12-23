@@ -1,3 +1,14 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-export default defineConfig({ plugins: [react()], base: "./" });
+import { middleware } from "./server/local.js";
+export default defineConfig({
+  plugins: [
+    react(),
+    {
+      name: "lemase-local",
+      configureServer: middleware,
+      configurePreviewServer: middleware,
+    },
+  ],
+  base: "./",
+});

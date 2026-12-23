@@ -1,0 +1,168 @@
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+.profile .avatar {
+  color: var(--accent);
+  font-weight: 750;
+}
+.profile .login,
+.admin-shortcut,
+.register-now {
+  height: 41px;
+  padding: 0 16px;
+  border-radius: 12px;
+}
+.admin-shortcut,
+.register-now {
+  background: #eeeaff;
+  color: #553bd9;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 650;
+  font-size: 14px;
+}
+.admin-shortcut:hover,
+.register-now:hover {
+  background: #e2dcff;
+}
+.register-now {
+  order: -1;
+}
+.account-menu {
+  width: min(290px, 88vw);
+  overflow-wrap: anywhere;
+  z-index: 12;
+}
+.account-menu small {
+  display: block;
+  margin-top: 4px;
+  color: var(--sub);
+}
+.account-menu button,
+.account-menu a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 550;
+  padding: 11px;
+  margin: 2px -6px;
+  border-radius: 10px;
+  width: calc(100% + 12px);
+}
+.account-menu button:hover,
+.account-menu a:hover {
+  background: #f4f2ff;
+  color: var(--accent);
+}
+.account-menu > :last-child,
+[role="alert"] {
+  color: #ba3046;
+}
+.auth-dialog {
+  width: min(440px, 94vw);
+  padding: 30px;
+  overflow-wrap: anywhere;
+}
+.auth-dialog h2 {
+  margin: 22px 0 8px;
+}
+.auth-dialog p:not([role="alert"]) {
+  color: var(--sub);
+  line-height: 1.5;
+  margin-bottom: 22px;
+}
+.auth-dialog form,
+.auth-dialog label {
+  display: grid;
+  gap: 16px;
+}
+.auth-dialog label {
+  gap: 7px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.auth-dialog input,
+.admin input:not([type="checkbox"], [type="file"]),
+.admin select,
+.admin textarea {
+  border: 1px solid #dadce7;
+  background: white;
+  color: #202137;
+  border-radius: 10px;
+  padding: 11px 13px;
+  min-width: 0;
+  width: 100%;
+  font:
+    normal 15px/1.5 "Inter Variable",
+    sans-serif;
+}
+.auth-dialog input:focus,
+.admin :is(input, textarea, select):focus {
+  outline: 2px solid #806bee;
+  outline-offset: 1px;
+}
+.auth-dialog .plain {
+  margin: 20px auto 0;
+  color: var(--accent);
+}
+.pw {
+  position: relative;
+}
+.pw input {
+  padding-right: 45px;
+}
+.pw button {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  color: var(--sub);
+}
+.sync-warning {
+  display: block;
+  margin: 10px auto;
+  color: #ba3046;
+}
+@media (max-width: 1270px) {
+  .admin-shortcut span {
+    display: none;
+  }
+  .admin-shortcut {
+    padding: 0 10px;
+  }
+  .top .search kbd {
+    display: none;
+  }
+}
+@media (max-width: 1120px) {
+  .profile .login svg {
+    display: none;
+  }
+  .register-now {
+    display: none;
+  }
+}
+@media (max-width: 980px) and (min-width: 891px) {
+  .top nav svg {
+    display: none;
+  }
+}
+@media (max-width: 675px) {
+  .admin-shortcut {
+    display: none;
+  }
+  .profile .login {
+    height: 36px;
+    padding: 0 12px;
+  }
+  .top {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .search {
+    min-width: 0;
+  }
+}

@@ -1,0 +1,494 @@
+.admin {
+  --ink: #5337cf;
+  min-width: 0;
+}
+.admin h1 {
+  font-size: clamp(28px, 3vw, 40px);
+}
+.admin h2 {
+  font-size: 23px;
+}
+.admin-heading > div,
+.admin .admin-actions,
+.admin h2,
+.upload,
+.add-row,
+.admin .tick,
+.publish-state,
+.success {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.admin-heading > div {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--accent);
+  margin: 6px 0;
+}
+.admin-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin: 25px 0;
+}
+.admin-tabs button,
+.admin section {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 19px;
+  box-shadow: 0 4px 14px #171e4505;
+}
+.admin-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px;
+  text-align: left;
+  color: var(--sub);
+  font-weight: 550;
+  font-size: 15px;
+}
+.admin-tabs button span,
+.preview-tile,
+.cover-preview {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #efebff;
+  border-radius: 13px;
+  color: var(--accent);
+}
+.admin-tabs button span {
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+.admin-tabs button:nth-child(2) span {
+  background: #daf8f2;
+  color: #087f73;
+}
+.admin-tabs button:nth-child(3) span {
+  background: #fff1da;
+  color: #bc620b;
+}
+.admin-tabs button:nth-child(4) span {
+  background: #e3efff;
+  color: #2167b9;
+}
+.admin-tabs button svg {
+  width: 23px;
+  height: 23px;
+}
+.admin-tabs button strong {
+  font: 800 29px var(--head);
+  color: #181b30;
+  display: block;
+}
+.admin-tabs button[aria-pressed="true"],
+.admin-tabs button:hover {
+  border-color: #9082ff;
+  background: #f7f5ff;
+  color: var(--accent);
+}
+.admin section {
+  padding: 24px;
+  margin-bottom: 20px;
+}
+.inventory-bar,
+.inventory-item,
+.admin-bar,
+.asset-fields {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.inventory-bar {
+  padding: 2px 0 22px;
+  flex-wrap: wrap;
+}
+.inventory-bar h2 {
+  margin-right: auto;
+}
+.inventory-bar label {
+  position: relative;
+}
+.inventory-bar label svg {
+  position: absolute;
+  left: 13px;
+  top: 14px;
+  color: var(--sub);
+}
+.admin .inventory-bar input[type="search"] {
+  padding-left: 40px;
+}
+.inventory-item {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.preview-tile {
+  height: 60px;
+  width: 79px;
+  flex: none;
+}
+.preview-tile img,
+.cover-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  min-height: 0;
+}
+.preview-tile img {
+  max-height: 60px;
+}
+.item-name {
+  flex: 1;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.item-name button {
+  font-weight: 700;
+  font-size: 17px;
+  text-align: left;
+}
+.item-name button:hover,
+.admin .plain:hover {
+  color: var(--accent);
+}
+.item-name small,
+.inventory-item small {
+  display: block;
+  color: var(--sub);
+  font-size: 14px;
+  margin-top: 5px;
+}
+.publish-state {
+  background: #f3f3f8;
+  color: #5a6076;
+  border-radius: 30px;
+  justify-content: center;
+  width: 114px;
+  min-height: 35px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-right: 4vw;
+}
+.publish-state.live,
+.inventory .success {
+  color: #147459;
+  background: #e2f8f0;
+}
+.publish-state svg {
+  width: 16px;
+}
+.admin-actions .icon {
+  height: 37px;
+  width: 37px;
+  color: #535975;
+  border-radius: 11px;
+}
+.admin-actions .icon svg {
+  width: 17px;
+}
+.admin-actions .danger {
+  color: #bb4254;
+}
+.admin-actions .icon:hover {
+  color: var(--accent);
+  background: #f5f2ff;
+}
+.admin-actions .danger:hover {
+  background: #fff0f3;
+  color: #cb243a;
+}
+.inventory .success,
+.admin [role="alert"] {
+  padding: 12px 16px;
+  border-radius: 11px;
+  margin: 0 0 14px;
+}
+.admin [role="alert"] {
+  color: #b02940;
+  background: #fff0f3;
+  width: 100%;
+  font-weight: 600;
+}
+.admin-bar {
+  position: sticky;
+  top: 0;
+  background: #fbfbfef7;
+  z-index: 5;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 14px 0;
+  margin-bottom: 12px;
+}
+.admin-bar .admin-actions {
+  gap: 19px;
+}
+.edit-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.editor h2 {
+  margin: 0 0 20px;
+}
+.editor h2 svg {
+  color: var(--accent);
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.wide,
+.fields .tick {
+  grid-column: 1/-1;
+}
+.editor label,
+.asset strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.editor label:not(.tick, .upload) {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.editor section > label {
+  margin-top: 16px;
+}
+.editor textarea {
+  resize: vertical;
+  min-height: 96px;
+}
+.editor textarea[name="code"] {
+  min-height: 290px;
+  font-family: monospace;
+}
+.editor select {
+  appearance: none;
+  background: white
+    url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3 6l5 5 5-5' stroke='%23515467' fill='none' stroke-width='1.6'/%3E%3C/svg%3E")
+    no-repeat right 12px center;
+  padding-right: 34px;
+}
+.editor input[type="color"] {
+  height: 44px;
+}
+.tick input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.edit-row {
+  padding: 16px;
+  margin: 13px 0;
+  border-radius: 14px;
+  background: #f7f8fc;
+  border: 1px solid #f0f1f7;
+}
+.edit-row.mark {
+  border-color: #9280ec;
+}
+.edit-row > .row {
+  margin-bottom: 14px;
+}
+.upload,
+.add-row {
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 11px;
+  background: #efebff;
+  color: var(--ink);
+  padding: 0 14px;
+  height: 46px;
+  white-space: nowrap;
+}
+.upload input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  cursor: pointer;
+}
+.upload:focus-within {
+  outline: 2px solid var(--accent);
+}
+.add-row {
+  width: 100%;
+}
+.asset {
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.asset-fields {
+  margin-top: 9px;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.asset-fields select {
+  flex: 1 1 145px;
+}
+.asset .plain {
+  color: var(--sub);
+  margin-top: 10px;
+}
+.cover-preview {
+  height: 182px;
+  grid-template-rows: minmax(0, 1fr);
+}
+.editor p {
+  color: var(--sub);
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 12px 0;
+}
+.model-check {
+  height: 270px;
+  position: relative;
+  margin-top: 15px;
+  overflow: hidden;
+  border-radius: 16px;
+}
+.pin-map {
+  position: relative;
+  max-width: 430px;
+  margin: 0 auto;
+  cursor: crosshair;
+  --ink: var(--accent);
+}
+.pin-map img {
+  width: 100%;
+  display: block;
+}
+@media (max-width: 1050px) {
+  .admin-tabs button {
+    padding: 15px;
+    gap: 10px;
+  }
+  .admin-tabs button span {
+    width: 37px;
+    height: 37px;
+  }
+  .edit-grid {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  }
+  .admin section {
+    padding: 18px;
+  }
+}
+@media (max-width: 870px) {
+  .admin-tabs {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .edit-grid {
+    display: flex;
+    flex-direction: column;
+  }
+  .edit-grid > * {
+    width: 100%;
+  }
+  .edit-grid aside {
+    order: -1;
+  }
+  .admin-bar h1 {
+    font-size: 24px;
+  }
+  .publish-state {
+    margin-right: 0;
+  }
+}
+@media (max-width: 700px) {
+  .admin section {
+    padding: 14px;
+  }
+  .inventory-bar {
+    gap: 10px;
+  }
+  .inventory-bar label {
+    width: 100%;
+    order: 3;
+  }
+  .inventory-item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+  }
+  .inventory-item .preview-tile {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .inventory-item .item-name {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .inventory-item .admin-actions {
+    justify-self: end;
+  }
+  .admin-tabs button {
+    padding: 13px;
+    font-size: 14px;
+    gap: 8px;
+  }
+  .admin-tabs button strong {
+    font-size: 22px;
+  }
+  .admin-tabs button span {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+  .admin-tabs button svg {
+    width: 18px;
+  }
+  .admin .fields {
+    grid-template-columns: 100%;
+  }
+  .admin-bar .admin-actions {
+    gap: 9px;
+    justify-content: space-between;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .admin .primary {
+    padding: 0 12px;
+  }
+  .admin h2 {
+    font-size: 20px;
+  }
+  .admin-bar {
+    gap: 8px;
+  }
+  .editor .edit-row {
+    padding: 11px;
+  }
+  .admin-actions {
+    gap: 6px;
+  }
+}
+@media (max-width: 420px) {
+  .admin-tabs button span {
+    display: none;
+  }
+  .admin-bar .primary svg {
+    display: none;
+  }
+  .admin-bar .admin-actions {
+    gap: 5px;
+  }
+  .admin-bar .plain,
+  .admin-bar .tick,
+  .admin-bar .primary {
+    font-size: 13px;
+    gap: 3px;
+  }
+}

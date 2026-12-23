@@ -31,6 +31,7 @@ export default function Viewer({ p, focus, pick, full }) {
   }, []);
   useEffect(() => {
     const host = mount.current;
+    set(false);
     let renderer,
       stopped = false,
       root;
@@ -112,7 +113,10 @@ export default function Viewer({ p, focus, pick, full }) {
       const { focus, explode } = active.current;
       for (const { obj, origin, diff } of groups) {
         obj.position.copy(origin).addScaledVector(diff, explode ? 1 : 0);
-        const dim = focus && obj.name !== focus;
+        const dim =
+          focus &&
+          groups.some((g) => g.obj.name === focus) &&
+          obj.name !== focus;
         obj.traverse((o) => {
           if (o.isMesh) {
             const m = o.material;
@@ -149,7 +153,7 @@ export default function Viewer({ p, focus, pick, full }) {
         }
       });
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(
-      "./models/" + p.id + ".glb",
+      p.glb || "./models/" + p.id + ".glb",
       (g) => {
         if (stopped) {
           dispose(g.scene);
@@ -161,6 +165,10 @@ export default function Viewer({ p, focus, pick, full }) {
           center = bb.getCenter(new T.Vector3()),
           size = bb.getSize(new T.Vector3()).length();
         root.position.sub(center);
+        if (p.glb && size > 0) {
+          root.scale.multiplyScalar(4 / size);
+          root.position.multiplyScalar(4 / size);
+        }
         root.children.forEach((obj, i) => {
           const diff = new T.Box3()
             .setFromObject(obj, true)
@@ -182,7 +190,7 @@ export default function Viewer({ p, focus, pick, full }) {
             yellow: 0.07,
             red: 0.12,
           };
-          diff.multiplyScalar(0.14);
+          diff.multiplyScalar(0.14 / root.scale.x);
           diff.y +=
             (p.id === "drone" && obj.name === "power"
               ? 0.18
@@ -235,7 +243,7 @@ export default function Viewer({ p, focus, pick, full }) {
       renderer.forceContextLoss();
       canvas.remove();
     };
-  }, [p]);
+  }, [p.id, p.glb, p.view[0], p.view[1]]);
   useEffect(() => ops.current.style?.(), [focus, explode]);
   return (
     <div
@@ -247,12 +255,12 @@ export default function Viewer({ p, focus, pick, full }) {
         <>
           <img
             className="poster"
-            src={"./models/" + p.id + ".webp"}
+            src={p.cover || "./models/" + p.id + ".webp"}
             alt={p.title}
           />
           <small>
             {loaded === "error"
-              ? "3D uchun WebGL 2 ni yoqing"
+              ? "3D modelni yuklab bo‘lmadi. Faylni va WebGL 2 ni tekshiring."
               : "3D yuklanmoqda…"}
           </small>
         </>
@@ -264,7 +272,7 @@ export default function Viewer({ p, focus, pick, full }) {
             {focus
               ? (p.id === "bot" && focus === "sensor"
                   ? "Yuz paneli"
-                  : partNames[focus]) + " ×"
+                  : partNames[focus] || focus) + " ×"
               : "3D model"}
           </button>
           <div className="tools">

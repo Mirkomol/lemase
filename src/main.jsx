@@ -28,14 +28,15 @@ import {
   Cpu,
   Compass,
 } from "lucide-react";
-import { projects, duration, levels, boards, partNames } from "./projects";
-import { lessons } from "./lessons";
+import { duration, levels, boards as baseBoards, partNames } from "./projects";
+
 import "@fontsource-variable/inter";
 import "@fontsource-variable/manrope";
 import { Wiring, color as wireColor } from "./Wiring";
 import "./style.css";
 import { Save, CodeBlock } from "./LessonControls";
-import { introductions } from "./introductions";
+import { Account, api, useStudy } from "./Account";
+const Admin = lazy(() => import("./Admin"));
 import { IntroList, IntroLesson } from "./Intro";
 import { PrintLink, PrintDialog } from "./Printing";
 const Viewer = lazy(() => import("./Viewer"));
@@ -51,23 +52,9 @@ const tabs = [
   ["Sxema", CircuitBoard],
   ["Kod", CodeXml],
 ];
-function usePersistentState(key, initial) {
-  const [v, set] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem(key)) ?? initial;
-    } catch {
-      return initial;
-    }
-  });
-  useEffect(() => {
-    try {
-      localStorage.setItem(key, JSON.stringify(v));
-    } catch {}
-  }, [key, v]);
-  return [v, set];
-}
-const model = (p) => "./models/" + p.id + ".webp";
-const count = (p) => lessons[p.id].steps.length;
+const model = (p) => p.cover || "./models/" + p.id + ".webp";
+const count = (p) => p.steps.length;
+const hasModel = (p) => p.glb || !p.id.startsWith("p-");
 function Meta({ p }) {
   return (
     <div className="meta">
@@ -106,7 +93,7 @@ function ChipIcon({ board }) {
         <path d="M6 11h5m10 0h5m-2.5-2.5v5" strokeWidth="2" />
       </svg>
     );
-  if (board === "ESP32") return <Cpu size={17} />;
+  if (!board.startsWith("Raspberry")) return <Cpu size={17} />;
   return (
     <svg viewBox="0 0 22 25" fill="#db1555" stroke="#222136" strokeWidth="1.3">
       <path fill="#65c947" d="M11 7Q3 9 2 1Q10 0 11 7Q13 0 20 1Q19 9 11 7Z" />
@@ -125,19 +112,17 @@ function ChipIcon({ board }) {
     </svg>
   );
 }
-function Header({ page, q, search, go, progress }) {
-  const input = useRef(),
-    [menu, setMenu] = useState(false);
+function Header({ page, q, search, go, progress, data }) {
+  const input = useRef();
   useEffect(() => {
     function on(e) {
       if (e.key === "Escape") {
-        setMenu(false);
         input.current?.blur();
       }
       if (
         !document.querySelector("dialog[open]") &&
         e.key === "/" &&
-        e.target.tagName !== "INPUT"
+        !["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)
       ) {
         e.preventDefault();
         input.current?.focus();
@@ -146,7 +131,7 @@ function Header({ page, q, search, go, progress }) {
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
   }, []);
-  const done = Object.values(progress).filter((x) => x.done).length;
+
   return (
     <header>
       <div className="wrap top">
@@ -178,41 +163,21 @@ function Header({ page, q, search, go, progress }) {
           />
           {!q && <kbd>/</kbd>}
         </label>
-        <div className="profile">
-          <button
-            className="avatar"
-            title="Mening natijalarim"
-            aria-expanded={menu}
-            onClick={() => setMenu(!menu)}
-          >
-            <img src="./models/bot.webp" alt="" />
-          </button>
-          {menu && (
-            <>
-              <div className="catch" onClick={() => setMenu(false)} />
-              <div className="popup user">
-                <strong>Mening natijalarim</strong>
-                <p>{Object.keys(progress).length} ta boshlangan dars</p>
-                <p>{done} ta tugallangan dars</p>
-                <button
-                  className="primary"
-                  onClick={() => {
-                    go("learn");
-                    setMenu(false);
-                  }}
-                >
-                  Darslarim <ArrowRight />
-                </button>
-              </div>
-            </>
-          )}
-        </div>
+        <Account {...{ data, go, progress }} />
       </div>
     </header>
   );
 }
 function Hero({ store, index, setIndex }) {
-  const p = projects[[5, 1, 0][index]];
+  const featured = store.projects
+    .filter((p) => p.featured)
+    .sort(
+      (a, b) =>
+        ["drone", "arm", "car"].indexOf(a.id) -
+        ["drone", "arm", "car"].indexOf(b.id),
+    );
+  if (!featured.length) return null;
+  const p = featured[index] || featured[0];
   return (
     <section className={"hero hero-" + index}>
       <div className="art">
@@ -244,19 +209,22 @@ function Hero({ store, index, setIndex }) {
       <button
         className="showcase"
         title="3D modelni ochish"
-        onClick={() => store.view(p)}
+        onClick={() => (hasModel(p) ? store.view(p) : store.open(p))}
       >
         <img key={p.id} src={model(p)} alt={p.title} />
       </button>
-      <button className="see3d" onClick={() => store.view(p)}>
+      <button
+        className="see3d"
+        onClick={() => (hasModel(p) ? store.view(p) : store.open(p))}
+      >
         <Box />
-        3D ko‘rish
+        {hasModel(p) ? "3D ko‘rish" : "Darsni ochish"}
       </button>
       <div className="dots">
-        {[0, 1, 2].map((i) => (
+        {featured.map((item, i) => (
           <button
             key={i}
-            title={projects[[5, 1, 0][i]].title}
+            title={item.title}
             aria-pressed={index === i}
             onClick={() => setIndex(i)}
           />
@@ -336,6 +304,14 @@ function Catalog({
     window.addEventListener("keydown", f);
     return () => window.removeEventListener("keydown", f);
   }, []);
+  const { projects, introductions } = store;
+  const boards = [
+    ...new Set([
+      ...baseBoards,
+      ...projects.map((p) => p.board),
+      ...introductions.map((p) => p.board),
+    ]),
+  ];
   const home = page === "home";
   const normalize = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
   const listed = (p) =>
@@ -348,7 +324,8 @@ function Catalog({
       (page === "intro" ||
         ((!board || p.board === board) &&
           (!filter.level.length || filter.level.includes(0)) &&
-          (!filter.time.length || filter.time.includes(0)))) &&
+          (!filter.time.length ||
+            filter.time.includes(p.time <= 60 ? 0 : p.time <= 120 ? 1 : 2)))) &&
       normalize(
         [p.title, p.project, p.summary, p.about, p.needs].join(" "),
       ).includes(normalize(q)),
@@ -362,17 +339,16 @@ function Catalog({
       (!filter.time.length ||
         filter.time.includes(p.time <= 60 ? 0 : p.time <= 120 ? 1 : 2)) &&
       normalize(
-        p.title +
-          p.board +
-          p.desc +
-          lessons[p.id].parts.map((d) => d[1]).join(" "),
+        p.title + p.board + p.desc + p.parts.map((d) => d[1]).join(" "),
       ).includes(normalize(q)),
   );
   const n = filter.level.length + filter.time.length;
   return (
     <>
       {home && !q && <Hero {...{ store, index, setIndex }} />}
-      {home && !q && <IntroList courses={introductions} store={store} />}
+      {home && !q && !!introductions.length && (
+        <IntroList courses={introductions} store={store} />
+      )}
       <section className="catalog">
         <div className="row titlebar">
           <h2>
@@ -480,6 +456,8 @@ function Catalog({
   );
 }
 function Scene({ p, focus, pick, full }) {
+  if (!hasModel(p))
+    return <img className="poster" src={model(p)} alt={p.title} />;
   return (
     <Suspense
       fallback={<img className="poster" src={model(p)} alt={p.title} />}
@@ -513,10 +491,19 @@ function Modal({ p, close, start, focus, pick, print }) {
         <Scene {...{ p, focus, pick }} full />
       </div>
       <div className="row">
-        <button className="open-print" onClick={() => print(p)}>
-          <Printer />
-          3D chop etish
-        </button>
+        {p.print ? (
+          <a href={p.print} download>
+            <Printer /> Yuklash
+          </a>
+        ) : (
+          !p.hideKit &&
+          !p.id.startsWith("p-") && (
+            <button className="open-print" onClick={() => print(p)}>
+              <Printer />
+              3D chop etish
+            </button>
+          )
+        )}
         <button className="primary" onClick={start}>
           {location.hash.includes("/") ? "Darsga qaytish" : "Loyihani boshlash"}{" "}
           <ArrowRight />
@@ -571,9 +558,13 @@ function Lesson({ store, p, back, saveProgress }) {
   const [tab, setTab] = useState(0),
     [focus, pick] = useState(""),
     [list, toggle] = useState(false);
-  const lesson = lessons[p.id],
+  const lesson = p,
     { steps, parts } = lesson;
-  const { index: i, done } = store.progress[p.id] || { index: 0, done: false };
+  const { index: raw, done } = store.progress[p.id] || {
+    index: 0,
+    done: false,
+  };
+  const i = Math.min(raw, steps.length - 1);
   const [key, title, body, check] = steps[i],
     last = i === steps.length - 1;
   const next = (index, done = false) => {
@@ -606,7 +597,8 @@ function Lesson({ store, p, back, saveProgress }) {
                 {[
                   ["", "Hammasi"],
                   ...parts.filter(
-                    (a, i) => parts.findIndex((x) => x[0] === a[0]) === i,
+                    (a, i) =>
+                      a[0] && parts.findIndex((x) => x[0] === a[0]) === i,
                   ),
                 ].map(([k, label]) => (
                   <button
@@ -617,7 +609,7 @@ function Lesson({ store, p, back, saveProgress }) {
                     {p.id === "bot" && k === "sensor"
                       ? "Yuz paneli"
                       : k
-                        ? partNames[k]
+                        ? partNames[k] || label
                         : label}
                   </button>
                 ))}
@@ -628,25 +620,29 @@ function Lesson({ store, p, back, saveProgress }) {
         </div>
         <div className="panel">
           <div className="tabs">
-            {tabs.map(([t, I], j) => (
-              <button
-                key={t}
-                className={j === tab ? "active" : ""}
-                onClick={() => {
-                  setTab(j);
-                  toggle(false);
-                  if (j === 2 && matchMedia("(max-width:890px)").matches)
-                    requestAnimationFrame(() =>
-                      document
-                        .querySelector(".diagram")
-                        ?.scrollIntoView({ block: "start" }),
-                    );
-                }}
-              >
-                <I />
-                {t}
-              </button>
-            ))}
+            {tabs.map(([t, I], j) =>
+              (j === 2 && !p.wires.length) ||
+              (j === 3 && !p.code) ||
+              (j === 1 && !p.parts.length) ? null : (
+                <button
+                  key={t}
+                  className={j === tab ? "active" : ""}
+                  onClick={() => {
+                    setTab(j);
+                    toggle(false);
+                    if (j === 2 && matchMedia("(max-width:890px)").matches)
+                      requestAnimationFrame(() =>
+                        document
+                          .querySelector(".diagram")
+                          ?.scrollIntoView({ block: "start" }),
+                      );
+                  }}
+                >
+                  <I />
+                  {t}
+                </button>
+              ),
+            )}
           </div>
           <div className="content">
             {tab === 0 &&
@@ -761,12 +757,15 @@ function Lesson({ store, p, back, saveProgress }) {
             {tab === 2 && <Circuit {...{ lesson, sel, choose }} />}
             {tab === 3 && (
               <>
-                <h3>{p.id === "tank" ? "Python" : "Arduino IDE"}</h3>
+                <h3>
+                  {p.filename.endsWith(".py")
+                    ? "Python"
+                    : p.filename.endsWith(".ino")
+                      ? "Arduino IDE"
+                      : p.filename}
+                </h3>
                 <p>{lesson.setup}</p>
-                <CodeBlock
-                  filename={p.id + (p.id === "tank" ? ".py" : ".ino")}
-                  code={lesson.code}
-                />
+                <CodeBlock filename={p.filename} code={lesson.code} />
               </>
             )}
           </div>
@@ -779,10 +778,14 @@ function Lesson({ store, p, back, saveProgress }) {
     </section>
   );
 }
-function App() {
+function App({ data, reload }) {
+  const { saved, setSaved, progress, setProgress, warning } = useStudy(data);
+  const projects = data.items.filter(
+      (p) => p.published && p.kind === "project",
+    ),
+    introductions = data.items.filter((p) => p.published && p.kind === "intro");
+
   const [route, routeTo] = useState(location.hash.slice(1) || "home"),
-    [saved, setSaved] = usePersistentState("lemase:saved", []),
-    [progress, setProgress] = usePersistentState("lemase:progress", {}),
     [board, setBoard] = useState(""),
     [filter, setFilter] = useState(empty),
     [q, setQ] = useState(""),
@@ -791,9 +794,14 @@ function App() {
     [printProject, print] = useState(null),
     [highlight, pick] = useState("");
   const [path, id] = route.split("/"),
-    page = pages.some((x) => x[0] === path) ? path : "home",
-    intro = introductions.find((x) => x.id === id),
-    p = intro || projects.find((x) => x.id === id);
+    page =
+      path === "admin"
+        ? "admin"
+        : pages.some((x) => x[0] === path)
+          ? path
+          : "home",
+    intro = page !== "admin" && introductions.find((x) => x.id === id),
+    p = intro || (page !== "admin" && projects.find((x) => x.id === id));
   useEffect(() => {
     function change() {
       routeTo(location.hash.slice(1) || "home");
@@ -807,7 +815,8 @@ function App() {
   const saveProgress = (id, val) => setProgress((pr) => ({ ...pr, [id]: val }));
   useEffect(() => {
     document.title =
-      (p?.title || pages.find((x) => x[0] === page)[1]) + " · Lemase";
+      (p?.title || pages.find((x) => x[0] === page)?.[1] || "Admin paneli") +
+      " · Lemase";
     if (p && !progress[p.id]) saveProgress(p.id, { index: 0, done: false });
   }, [route]);
   const go = (to) => {
@@ -817,6 +826,8 @@ function App() {
     location.hash = to;
   };
   const store = {
+    projects,
+    introductions,
     print,
     go,
     saved,
@@ -837,14 +848,29 @@ function App() {
   return (
     <>
       <Header
-        {...{ page, go, q, progress }}
+        {...{ page, go, q, progress, data }}
         search={(v) => {
-          if (p) location.hash = page;
+          if (page === "admin") location.hash = "home";
+          else if (p) location.hash = page;
           setQ(v);
         }}
       />
+      {warning}
       <main className="wrap">
-        {intro ? (
+        {page === "admin" ? (
+          data.user?.admin ? (
+            <Suspense fallback={<p>Yuklanmoqda…</p>}>
+              <Admin {...{ data, reload, go }} />
+            </Suspense>
+          ) : (
+            <div className="blank">
+              <h2>Bu bo‘lim faqat administrator uchun</h2>
+              <button className="primary" onClick={() => go("home")}>
+                Loyihalar
+              </button>
+            </div>
+          )
+        ) : intro ? (
           <IntroLesson
             key={p.id}
             {...{ p, store, saveProgress }}
@@ -892,4 +918,31 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")).render(<App />);
+function Root() {
+  const [data, set] = useState(null),
+    [error, fail] = useState(false);
+  async function reload() {
+    const next = await api("bootstrap");
+    set(next);
+  }
+  useEffect(() => {
+    reload().catch(() => fail(true));
+  }, []);
+  if (!data)
+    return (
+      <div className="blank">
+        {error ? (
+          <>
+            <h2>Saytga ulanib bo‘lmadi</h2>
+            <button className="primary" onClick={() => location.reload()}>
+              Qayta urinish
+            </button>
+          </>
+        ) : (
+          <img width="48" src="./logo.svg" alt="Yuklanmoqda…" />
+        )}
+      </div>
+    );
+  return <App data={data} reload={reload} />;
+}
+createRoot(document.getElementById("root")).render(<Root />);
