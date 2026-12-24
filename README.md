@@ -198,7 +198,7 @@ Mashq oldindan berilgan tartibni tekshiradi. U real tok, to‘qnashuv va mexanik
 
 ### Ustaxona loyihalari
 
-Katalog 8 tadan sahifalanadi. Tartib va oxirgi sahifa joriy tabda saqlanadi. 10 ta ustaxona darsi, elektron sxemalar va manba havolalari `src/workshops.js` ichida. Birinchi LED va masofa o‘lchagichga shlagbaum, OLED taymer, Raspberry Pi kamera, strelkali gigrometr, aylanuvchi stend, sensorli chiroq, qopqoq va eshik indikatori qo‘shilgan. Avvalgi ID bo‘yicha admin tahrirlagan darslar bazada qoladi. Tayyor animatsiya mikrokontroller kodini bajarmaydi. [Bosma, resurs va xavfsizlik hisoboti](AUDIT.md).
+Katalogni yon tomonga surish, sichqoncha bilan sudrash yoki strelkalar bilan boshqarish mumkin. Avtomatik aylantirishni pauza tugmasi to‘xtatadi. Tanlangan tartib va oxirgi joylashuv joriy tabda saqlanadi. Kirish darslaridagi **Sensor bilan sinash** bo‘limida HC-SR04, DHT22 va BH1750 uchun ulanish, demo va kod joylangan. Blender orqali maxsus qism rasmlarini yangilash uchun `blender -b -t 2 -P tools/part-views.py` ishlating. 10 ta ustaxona darsi, elektron sxemalar va manba havolalari `src/workshops.js` ichida. Birinchi LED va masofa o‘lchagichga shlagbaum, OLED taymer, Raspberry Pi kamera, strelkali gigrometr, aylanuvchi stend, sensorli chiroq, qopqoq va eshik indikatori qo‘shilgan. Avvalgi ID bo‘yicha admin tahrirlagan darslar bazada qoladi. Tayyor animatsiya mikrokontroller kodini bajarmaydi. [Bosma, resurs va xavfsizlik hisoboti](AUDIT.md).
 
 - [Arduino misollari](https://github.com/arduino/arduino-examples/tree/main/examples) — Blink, Fade, BlinkWithoutDelay, Arrays va ForLoopIteration.
 - [Adafruit HC-SR04](https://learn.adafruit.com/distance-measurement-ultrasound-hcsr04) — 5 V Echo chiqishi va 3,3 V kirishlarni himoyalash.

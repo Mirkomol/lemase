@@ -1,13 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { measure } from "../src/circuit.js";
+import { workshops } from "../src/workshops.js";
 import { lessons } from "../src/lessons.js";
 import { assets } from "../src/partPhotos.js";
 import { statSync } from "node:fs";
-test("Every stock project part has a local photograph", () => {
-  for (const [id, p] of Object.entries(lessons)) {
+test("Every stock project part has a named local photo or model view", () => {
+  for (const [id, p] of Object.entries({
+    ...lessons,
+    ...Object.fromEntries(workshops.map((p) => [p.id, p])),
+  })) {
     assert.equal(assets[id].length, p.parts.length);
-    for (const key of assets[id]) {
+    for (const [i, key] of assets[id].entries()) {
+      assert.ok(key && p.parts[i][1].trim(), id + " " + p.parts[i][1]);
       const src = key.endsWith(".webp")
         ? "parts/" + key
         : key.includes("-")

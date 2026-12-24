@@ -13,6 +13,7 @@ import {
   Plus,
   ArrowRight,
 } from "lucide-react";
+import { sensors } from "./Sensors";
 import { photo } from "./Practice";
 import { labs, source } from "./workshops";
 import { t } from "./i18n/translate";
@@ -87,14 +88,21 @@ const facts = [
     "VCC / DATA / GND",
     "O‘lchovlar orasida kamida ikki soniya kuting.",
   ],
+  [/BH1750/, "3.3 V · lx", "VIN / GND / SDA / SCL", sensors.raspberry.help],
   [/SSD1306/, "I²C", "SDA / SCL", "Manzilni I²C skaner bilan tekshiring."],
+  [
+    /Rezistor/,
+    "330 Ω",
+    "R1",
+    "Har bir LED uchun alohida rezistor bo‘lsin. LED teskari bo‘lsa yonmaydi.",
+  ],
   [
     /LED|330 Ω/,
     "330 Ω",
     "A (+) / K (−)",
     "Har bir LED uchun alohida rezistor bo‘lsin. LED teskari bo‘lsa yonmaydi.",
   ],
-  [/ESP32 DevKit/, "GPIO · 3.3 V", "GPIO / GND", "GPIO ga 5 V bermang."],
+  [/ESP32/, "GPIO · 3.3 V", "GPIO / GND", "GPIO ga 5 V bermang."],
   [
     /Arduino/,
     "GPIO · 5 V",
@@ -102,14 +110,14 @@ const facts = [
     "Motorni GPIO orqali quvvatlamang.",
   ],
   [
-    /TB6612|DC motor/,
+    /TB6612|DC motor|reduktorli/i,
     "H-bridge",
     "VM / GND",
     "Motorni GPIO orqali quvvatlamang.",
   ],
   [/Raspberry Pi/, "GPIO · 3.3 V", "BCM / GND", "GPIO ga 5 V bermang."],
 ];
-export function Library({ projects, initial }) {
+export function Library({ projects, initial, introductions = [] }) {
   const [open, toggle] = useState(false),
     [idx, choose] = useState(0),
     [q, search] = useState("");
@@ -120,6 +128,31 @@ export function Library({ projects, initial }) {
         entries.set(label, { key, label, img: photo(p, i), uses: [] });
       entries.get(label).uses.push({ p, count });
     });
+  for (const [id, sensor] of Object.entries(sensors)) {
+    if (!introductions.some((p) => p.id === id)) continue;
+    const label = sensor.name;
+    const entry = entries.get(label) || {
+      key: "sensor",
+      label,
+      img: "./parts/" + sensor.pic + ".jpg",
+      uses: [],
+    };
+    entry.uses.push({
+      p: {
+        id,
+        kind: "intro",
+        title: sensor.title,
+        board: {
+          raspberry: "Raspberry Pi",
+          esp32: "ESP32",
+          arduino: "Arduino Uno",
+        }[id],
+        steps: [["sensor", sensor.title, sensor.help]],
+      },
+      count: 1,
+    });
+    entries.set(label, entry);
+  }
   const all = [...entries.values()],
     entry = all[idx] || all[0];
   if (!entry) return null;
@@ -169,7 +202,7 @@ export function Library({ projects, initial }) {
               {uses.map(({ p, count }) => (
                 <a
                   key={p.id}
-                  href={"#home/" + p.id}
+                  href={(p.kind === "intro" ? "#intro/" : "#home/") + p.id}
                   onClick={() => toggle(false)}
                 >
                   {p.title} · ×{count}

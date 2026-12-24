@@ -107,7 +107,7 @@ export function photo(p, i) {
 }
 export function Reference({ p }) {
   const id = p.template || p.id;
-  if (!guides[id]) return null;
+  if (!guides[id] && !p.photos) return null;
   const list =
     p.kind === "intro"
       ? [
@@ -117,15 +117,21 @@ export function Reference({ p }) {
           ],
         ]
       : [
-          ["758-04", "Jumper"],
-          ...(["light", "bot"].includes(id) ? [["2781-02", "Rezistor"]] : []),
+          ...(p.photos?.includes("758-04") || id === "booth"
+            ? []
+            : [["758-04", "Ulash simlari"]]),
+          ...(["car", "tank"].includes(id) ? [["2448-06", "TB6612FNG"]] : []),
+          ...(id === "touch" ? [["2739-00", "Sariq LED"]] : []),
+          ...(["light", "bot", "touch", "door"].includes(id)
+            ? [["pulse-res0.webp", "Rezistor · 330 Ω (R1)"]]
+            : []),
         ];
   return (
     <div className="references">
       <div>
         {list.map(([key, label]) => (
           <figure key={key}>
-            <img loading="lazy" src={"./parts/" + key + ".jpg"} alt={label} />
+            <img loading="lazy" src={photo({ photos: [key] }, 0)} alt={label} />
             <figcaption>{label}</figcaption>
           </figure>
         ))}

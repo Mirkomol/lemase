@@ -1,4 +1,5 @@
 /** @jsxImportSource ./i18n */
+import { SensorGuide, sensors } from "./Sensors";
 import React, { useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -53,6 +54,13 @@ export function IntroList({ courses, store, expanded = false }) {
             <article key={p.id} style={style(p)} className="intro-tile">
               <div className="intro-cover">
                 <img src={photo(p)} alt={p.title} />
+                {sensors[p.template || p.id] && (
+                  <img
+                    className="intro-sensor"
+                    src={"./parts/" + sensors[p.template || p.id].pic + ".jpg"}
+                    alt={sensors[p.template || p.id].name}
+                  />
+                )}
                 {expanded && <Save p={p} store={store} />}
               </div>
               <div className="intro-caption">
@@ -259,7 +267,9 @@ export function IntroLesson({ p, store, saveProgress, back }) {
         <Save p={p} store={store} />
       </div>
       <div className="intro-columns">
-        <PhotoGuide p={p} />
+        <SensorGuide p={p}>
+          <PhotoGuide p={p} />
+        </SensorGuide>
         <div className="intro-panel" ref={panel}>
           {done ? (
             <div className="intro-finish">

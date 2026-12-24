@@ -57,14 +57,15 @@ const Academy = lazy(() => import("./Academy"));
 import { Theme, Library, Assembly, Guide } from "./Workshop";
 import { labs } from "./workshops";
 import "./workshop.css";
+import ProjectRail from "./ProjectRail";
 try {
   document.documentElement.dataset.mode =
     localStorage.getItem("lemase:mode") || "light";
 } catch {}
-function Shortcuts({ projects }) {
+function Shortcuts({ projects, introductions }) {
   return (
     <div className="academy-access">
-      <Library projects={projects} />
+      <Library projects={projects} introductions={introductions} />
       <Theme />
       {[
         ["lab", "Laboratoriya", FlaskConical],
@@ -370,14 +371,6 @@ function Catalog({
     }
   });
   const pagingKey = JSON.stringify([page, q, board, filter, order]);
-  const [paging, setPaging] = useState(() => {
-    try {
-      return JSON.parse(sessionStorage.getItem("lemase:page")) || {};
-    } catch {
-      return {};
-    }
-  });
-  const catalogRef = useRef(null);
   useEffect(() => {
     try {
       sessionStorage.setItem("lemase:order", order);
@@ -448,30 +441,17 @@ function Catalog({
   if (order === "time") data.sort((a, b) => a.time - b.time);
   if (order === "name")
     data.sort((a, b) => t(a.title).localeCompare(t(b.title), lang));
-  const perPage = 8,
-    pages = Math.ceil(data.length / perPage);
-  const current =
-    paging.key === pagingKey
-      ? Math.min(pages || 1, Math.max(1, Number(paging.number) || 1))
-      : 1;
-  const offset = (current - 1) * perPage;
-  function turn(number) {
-    const next = { key: pagingKey, number };
-    setPaging(next);
-    try {
-      sessionStorage.setItem("lemase:page", JSON.stringify(next));
-    } catch {}
-    catalogRef.current?.scrollIntoView({ block: "start" });
-  }
   const n = filter.level.length + filter.time.length;
   return (
     <>
-      {(home || page === "learn") && !q && <Shortcuts projects={projects} />}
+      {(home || page === "learn") && !q && (
+        <Shortcuts projects={projects} introductions={introductions} />
+      )}
       {home && !q && <Hero {...{ store, index, setIndex }} />}
       {home && !q && !!introductions.length && (
         <IntroList courses={introductions} store={store} />
       )}
-      <section className="catalog" ref={catalogRef}>
+      <section className="catalog">
         <div className="row titlebar">
           <h2>
             {q
@@ -528,80 +508,56 @@ function Catalog({
         {(!home || q) && courses.length > 0 && (
           <IntroList {...{ courses, store }} />
         )}
-        <div className="grid">
-          {data.slice(offset, offset + perPage).map((p) => {
-            const pr = store.progress[p.id];
-            return (
-              <article className="card" key={p.id}>
-                <div className="thumb" style={{ background: p.color }}>
-                  <Level p={p} />
-                  <Save p={p} store={store} />
-                  <img loading="lazy" src={model(p)} alt="" className={p.id} />
-                  <PrintLink p={p} open={store.print} compact />
-                </div>
-                <div className="card-info">
-                  <div className="chipline">
-                    <ChipIcon board={p.board} />
-                    {p.board}
-                  </div>
-                  <h3>
-                    <button onClick={() => store.open(p)}>{p.title}</button>
-                  </h3>
-                  {pr ? (
-                    <div className="pr">
-                      <div className="row">
-                        {pr.done ? "Tugallandi" : "Davom ettirish"}
-                        <span>
-                          {pr.done ? count(p) : pr.index} / {count(p)}
-                        </span>
-                      </div>
-                      <progress
-                        value={pr.done ? count(p) : pr.index}
-                        max={count(p)}
-                      />
-                    </div>
-                  ) : (
-                    <Meta p={p} />
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </div>
-        {pages > 1 && (
-          <div className="pager" role="navigation" aria-label="Sahifalar">
-            <span aria-live="polite">
-              {offset + 1}–{Math.min(data.length, offset + perPage)} /{" "}
-              {data.length}
-            </span>
-            <button
-              disabled={current === 1}
-              onClick={() => turn(current - 1)}
-              aria-label="Oldingi sahifa"
-            >
-              <ChevronLeft />
-            </button>
-            {Array.from({ length: pages }, (_, i) => i + 1)
-              .filter(
-                (i) => i === 1 || i === pages || Math.abs(current - i) <= 1,
-              )
-              .map((i) => (
-                <button
-                  key={i}
-                  aria-current={i === current ? "page" : undefined}
-                  onClick={() => turn(i)}
+        {data.length > 0 && (
+          <ProjectRail key={pagingKey} storageKey={pagingKey} auto={home && !q}>
+            {data.map((p) => {
+              const pr = store.progress[p.id];
+              return (
+                <article
+                  className="card"
+                  key={p.id}
+                  style={{ "--tint": p.color }}
                 >
-                  {i}
-                </button>
-              ))}
-            <button
-              disabled={current === pages}
-              onClick={() => turn(current + 1)}
-              aria-label="Keyingi sahifa"
-            >
-              <ChevronLeft style={{ transform: "rotate(180deg)" }} />
-            </button>
-          </div>
+                  <div className="thumb" style={{ background: p.color }}>
+                    <Level p={p} />
+                    <Save p={p} store={store} />
+                    <img
+                      loading="lazy"
+                      src={model(p)}
+                      alt=""
+                      className={p.id}
+                    />
+                    <PrintLink p={p} open={store.print} compact />
+                  </div>
+                  <div className="card-info">
+                    <div className="chipline">
+                      <ChipIcon board={p.board} />
+                      {p.board}
+                    </div>
+                    <h3>
+                      <button onClick={() => store.open(p)}>{p.title}</button>
+                    </h3>
+                    {pr ? (
+                      <div className="pr">
+                        <div className="row">
+                          {pr.done ? "Tugallandi" : "Davom ettirish"}
+                          <span>
+                            {pr.done ? count(p) : pr.index} / {count(p)}
+                          </span>
+                        </div>
+                        <progress
+                          value={pr.done ? count(p) : pr.index}
+                          max={count(p)}
+                        />
+                      </div>
+                    ) : (
+                      <Meta p={p} />
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </ProjectRail>
         )}
         {!data.length && !(courses.length && (!home || q)) && (
           <div className="blank">
@@ -974,6 +930,7 @@ function Lesson({ store, p, back, saveProgress }) {
               <>
                 <h3>Kerakli detallar</h3>
                 <Library
+                  introductions={store.introductions}
                   projects={[
                     p,
                     ...(store.projects || []).filter((v) => v.id !== p.id),

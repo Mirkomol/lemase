@@ -24,3 +24,16 @@ Fotosuratlar komponent turlarini tushuntiruvchi namunalar. Ayrim qatorlarda to�
 - [wheel.webp · www.adafruit.com](https://www.adafruit.com/images/480x360/3766-00.jpg)
 - [wheels.webp · a.pololu-files.com](https://a.pololu-files.com/picture/0J3533.1200x627.jpg?2587b5adeef7a232076d64ff1d0a5e99)
 base.webp — Lemase, Blender, tools/bench.py · STL render
+
+## Sensorlar va qo‘shimcha qismlar
+- [65-03.jpg](https://www.adafruit.com/images/480x360/65-03.jpg)
+- [3483-00.jpg](https://www.adafruit.com/images/480x360/3483-00.jpg)
+- [1647-03.jpg](https://www.adafruit.com/images/480x360/1647-03.jpg)
+- [301-00.jpg](https://www.adafruit.com/images/480x360/301-00.jpg)
+- [4681-05.jpg](https://www.adafruit.com/images/480x360/4681-05.jpg)
+- [3099-04.jpg](https://cdn-shop.adafruit.com/640x480/3099-04.jpg)
+- [2448-06.jpg](https://cdn-shop.adafruit.com/640x480/2448-06.jpg)
+- [dht22-module.jpg](https://www.waveshare.com/media/catalog/product/d/h/dht22-temperature-humidity-sensor-1.jpg)
+
+*-frame.webp, *-moving.webp, *-sensor.webp, *-mount.webp — Lemase 3D maketlari, tools/part-views.py. Bular yig‘ish uchun vizual namunalar.
+pulse-res0.webp — Lemase, Blender, 330 Ω ±5% · to‘q sariq, to‘q sariq, jigarrang, oltin.

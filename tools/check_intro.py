@@ -38,6 +38,18 @@ with sync_playwright() as pw:
         el(".guide-photo img").wait_for()
         assert el(".guide-photo img").evaluate("async img=>{await img.decode();return img.naturalWidth>=350}")
         expect(el(".marker")).to_have_count(4)
+        if not offline_file:
+            el(".guide-choice button").last.click()
+            expect(el(".sensor-actions .primary")).to_be_disabled()
+            for button in el(".pin-list button").all():
+                button.click()
+            el(".sensor-actions .primary").click()
+            el(".sensor-value input").press("End")
+            expect(el(".sensor-value output")).to_contain_text({"Arduino":"150 cm","Raspberry":"1500 lx","ESP32":"100 % RH"}[name])
+            assert el(".sensor-pair img").last.evaluate("async img=>{await img.decode();return img.naturalWidth>250}")
+            el(".sensor-card summary").click()
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            el(".guide-choice button").first.click()
         for marker in el(".marker").all():
             marker.click()
             expect(el("figcaption h3")).to_contain_text(marker.get_attribute("title"))

@@ -23,7 +23,7 @@ def device():
         bolt((x,y,.147),.088)
     b.ops.object.select_all(action="DESELECT")
     base.select_set(True)
-    b.ops.wm.stl_export(filepath=os.path.abspath("public/prints/"+name+".stl"),export_selected_objects=True,global_scale=100/3)
+    if not globals().get("parts_only"): b.ops.wm.stl_export(filepath=os.path.abspath("public/prints/"+name+".stl"),export_selected_objects=True,global_scale=100/3)
     part='control'
     X=-W/2+.79
     if name=='booth':

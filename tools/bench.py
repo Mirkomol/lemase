@@ -17,11 +17,11 @@ def bench():
         b.data.objects.remove(cut,do_unlink=True)
         part="bolt"+str(i)
         bolt((x,y,.12),.09)
-    if name=="pulse":
+    if name=="pulse" and not globals().get("parts_only"):
         b.ops.object.select_all(action="DESELECT")
         plate.select_set(True)
         b.ops.wm.stl_export(filepath=os.path.abspath("public/prints/bench.stl"),export_selected_objects=True,global_scale=100/3)
-    if name=="pulse":
+    if name=="pulse" and not globals().get("parts_only"):
         plate.hide_render=False
         for obj in s.objects:
             obj.hide_render=obj!=plate
@@ -78,7 +78,7 @@ def bench():
         part='res'+str(i)
         cyl((x,0,.46),.038,.18,mat("efca91"),ay)
         for y in (-.06,-.025,.013,.065):
-            cyl((x,y,.46),.039,.015,orange if y<0 else gold if y>.05 else rub,ay,0)
+            cyl((x,y,.46),.039,.015,orange if y<0 else gold if y>.05 else mat('783711'),ay,0)
         wire([(x,-.3267,.39),(x,-.25,.46),(x,.24,.46),(x,.3267,.39)],.009,steel)
         part='lead'+str(i*2) if i else 'cables'
         wire([(-.07-(9+i)*.0762,.71,.44),(.16+i*.15,.55,.85+i*.06),(x,.4029,.39)],.021,color)

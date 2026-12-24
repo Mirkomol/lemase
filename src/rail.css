@@ -1,0 +1,196 @@
+.project-rail {
+  --space: clamp(18px, 2vw, 32px);
+  min-width: 0;
+}
+.project-track {
+  position: relative;
+  display: flex;
+  gap: var(--space);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 17px 3px 10px;
+  scroll-padding-inline: 3px;
+  cursor: grab;
+  user-select: none;
+}
+.project-track::-webkit-scrollbar {
+  display: none;
+}
+.project-track.dragging {
+  scroll-snap-type: none;
+  cursor: grabbing;
+}
+.project-track article.card {
+  flex: 0 0 calc((100% - 3.66 * var(--space)) / 4.33);
+  overflow: visible;
+  scroll-snap-align: start;
+  border-radius: 0;
+  isolation: isolate;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  min-width: 0;
+}
+.project-track .card .thumb {
+  aspect-ratio: 1.34;
+  border-radius: 17px;
+  box-shadow: 0 0 0 3px #fbfbfe;
+  transition: transform 0.3s;
+}
+.project-track .card:before,
+.project-track .card:after {
+  content: "";
+  position: absolute;
+  inset: auto 0 auto 0;
+  top: 0;
+  aspect-ratio: 1.34;
+  z-index: -1;
+  background: var(--tint);
+  border-radius: 17px;
+  box-shadow: 0 0 0 3px #fbfbfe;
+  transform: translate(5px, -6px);
+  opacity: 0.88;
+}
+.project-track .card:after {
+  transform: translate(10px, -12px);
+  opacity: 0.45;
+  z-index: -2;
+}
+.project-track article:last-child {
+  margin-right: 12px;
+}
+.project-track .card .card-info {
+  padding: 16px 2px 0;
+  display: flex;
+  flex-direction: column;
+}
+.project-track .card h3 {
+  order: -1;
+  font-size: clamp(17px, 1.42vw, 21px);
+  margin: 0 0 8px;
+}
+.project-track .card .meta,
+.project-track .card .pr {
+  margin-top: 9px;
+}
+.project-track .card .chipline {
+  color: var(--sub);
+  font-size: 13px;
+}
+.project-track .card .thumb img {
+  pointer-events: none;
+}
+.rail-nav {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 14px;
+}
+.rail-nav button {
+  height: 44px;
+  width: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+.rail-nav button:hover,
+.rail-nav button:last-child {
+  color: white;
+  background: #6244ef;
+}
+.rail-nav svg {
+  width: 19px;
+}
+.rail-nav span {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.rail-nav i {
+  font-style: normal;
+  color: var(--sub);
+  margin-inline: 2px;
+}
+.rail-nav input {
+  flex: 1;
+  min-width: 30px;
+  height: 40px;
+  cursor: pointer;
+  appearance: none;
+  margin: 0 12px;
+  --stripe: linear-gradient(
+    to right,
+    var(--accent) var(--portion),
+    var(--line) var(--portion)
+  );
+  background: var(--stripe) center / 100% 4px no-repeat !important;
+}
+.rail-nav input::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.rail-nav input::-moz-range-thumb {
+  background: var(--accent);
+  border: none;
+}
+[data-mode="dark"] .project-track .card :is(.thumb),
+[data-mode="dark"] .project-track .card:before,
+[data-mode="dark"] .project-track .card:after {
+  box-shadow: 0 0 0 3px #101224;
+}
+@media (max-width: 1100px) {
+  .project-track article.card {
+    flex-basis: 28%;
+  }
+}
+@media (max-width: 850px) {
+  .project-track article.card {
+    flex-basis: 40%;
+  }
+}
+@media (max-width: 590px) {
+  .project-track article.card {
+    flex-basis: 73%;
+  }
+  .rail-nav {
+    gap: 6px;
+  }
+  .rail-nav input {
+    margin: 0 4px;
+  }
+  .project-track .thumb img {
+    height: 75%;
+    top: 15%;
+  }
+  .project-track .card .thumb .save {
+    height: 36px;
+    width: 36px;
+  }
+  .project-track .print-mini {
+    padding: 8px 10px;
+  }
+  .project-track .card h3 {
+    font-size: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-track * {
+    transition: none !important;
+  }
+}
+.project-track:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 14px;
+}

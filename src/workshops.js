@@ -6,12 +6,12 @@ const basic = [
     parts: [
       ["frame", "STL · 150 × 80 × 3 mm", 1],
       ["control", "Arduino Uno R3", 1],
-      ["board", "Mini breadboard · 170", 1],
+      ["board", "Maket plata · 170 kontakt", 1],
       ["red", "Qizil LED", 1],
-      ["res0", "330 Ω · R1", 1],
-      ["cables", "Jumper", 3],
+      ["res0", "Rezistor · 330 Ω (R1)", 1],
+      ["cables", "Ulash simlari", 3],
     ],
-    photos: ["base.webp", "uno", "64-06", "297-00", "2781-02", "758-04"],
+    photos: ["base.webp", "uno", "65-03", "297-00", "pulse-res0.webp", "758-04"],
     wires: [
       ["D9", "R1 → LED 1 (+)", "Rezistor tokni cheklaydi. Uzun oyoq anod."],
       [
@@ -76,11 +76,11 @@ const basic = [
     parts: [
       ["frame", "STL · 150 × 80 × 3 mm", 1],
       ["control", "Arduino Uno R3", 1],
-      ["board", "Mini breadboard · 170", 1],
+      ["board", "Maket plata · 170 kontakt", 1],
       ["sensor", "HC-SR04", 1],
-      ["cables", "Jumper", 4],
+      ["cables", "Ulash simlari", 4],
     ],
-    photos: ["base.webp", "uno", "64-06", "3942-00", "758-04"],
+    photos: ["base.webp", "uno", "65-03", "3942-00", "758-04"],
     wires: [
       ["5V", "HC-SR04 VCC", "5 V"],
       ["GND", "HC-SR04 GND", "0 V"],
@@ -160,7 +160,7 @@ const data = [
     url: servo,
     parts: [
       ["mount", "Kartondan ustun"],
-      ["motors", "SG90", "169-06"],
+      ["motors", "SG90 servo", "169-06"],
       ["moving", "80 mm · karton to‘siq"],
     ],
     build: [
@@ -193,7 +193,7 @@ void loop(){ gate.write(digitalRead(2)==LOW ? 155 : 90); delay(30); }`,
     url: "https://learn.adafruit.com/monochrome-oled-breakouts",
     parts: [
       ["mount", "Karton stend"],
-      ["display", "SSD1306 · I²C 128×64", "326-04"],
+      ["display", "SSD1306 OLED · I²C 128×64", "326-04"],
     ],
     build: [
       "30 soniyalik taymer yasang. Ekranni buklangan karton stendga qo‘ying. 3,3 V ga mos to‘rt pinli OLED ishlating.",
@@ -237,7 +237,7 @@ void loop(){
     url: "https://www.raspberrypi.com/documentation/computers/camera_software.html",
     parts: [
       ["mount", "Karton kamera stendi"],
-      ["camera", "Pi Camera v2", "3099-00"],
+      ["camera", "Pi Camera v2", "3099-04"],
     ],
     build: [
       "Har 5 soniyada surat oladigan kamera yarating. Pi 4 ni o‘chiring. Kamera shleyfini CAMERA ulagichiga kontaktlar mos keladigan qilib joylang. Qulfini yoping va kamerani stendga o‘rnating.",
@@ -280,8 +280,8 @@ with Picamera2() as cam:
     url: "https://learn.adafruit.com/dht/overview",
     parts: [
       ["mount", "Karton shkala"],
-      ["motors", "SG90", "169-06"],
-      ["sensor", "DHT22 · 5 V", "385-00"],
+      ["motors", "SG90 servo", "169-06"],
+      ["sensor", "DHT22 modul · 5 V", "dht22-module"],
       ["moving", "Karton strelka"],
     ],
     build: [
@@ -326,8 +326,8 @@ void loop(){
     color: "#ffe2e8",
     url: "https://learn.adafruit.com/adafruit-tb6612-h-bridge-dc-stepper-motor-driver-breakout/pinouts",
     parts: [
-      ["driver", "TB6612FNG"],
-      ["motors", "DC 3–6 V · 6 rpm", "3777-00"],
+      ["driver", "TB6612FNG", "2448-06"],
+      ["motors", "Reduktorli DC motor · 3–6 V, 6 rpm", "3777-00"],
       ["moving", "Ø85 mm · karton disk"],
     ],
     build: [
@@ -368,9 +368,9 @@ void loop(){
     color: "#eee6ff",
     url: "https://docs.espressif.com/projects/arduino-esp32/en/latest/api/touch.html",
     parts: [
-      ["mount", "Qog‘oz diffuzor"],
-      ["sensor", "Mis folga"],
-      ["moving", "Sariq LED + 330 Ω", "2739-00"],
+      ["mount", "Chiroq tagligi"],
+      ["sensor", "Mis folga tasmasi", "3483-00"],
+      ["moving", "Qog‘oz diffuzor va sariq LED + 330 Ω"],
     ],
     build: [
       "Klassik ESP32 DevKit uchun folgali sensor yasang. Folgani plastik yuzaga yopishtiring. GPIO 4 simi qisqa bo‘lsin. Bitta sariq LED ustidan yupqa qog‘oz gumbaz qo‘ying.",
@@ -410,7 +410,7 @@ void loop(){
     url: sonar,
     parts: [
       ["mount", "Karton quti"],
-      ["motors", "SG90", "169-06"],
+      ["motors", "SG90 servo", "169-06"],
       ["sensor", "HC-SR04", "3942-00"],
       ["moving", "Yengil qopqoq"],
     ],
@@ -507,7 +507,8 @@ function lesson(p) {
         (board === esp
           ? "esp32 by Espressif Systems → ESP32 Dev Module"
           : "Arduino AVR Boards → Arduino Nano · ATmega328P") +
-        (p.libs || p.parts.some((r) => r[0] === "motors" && r[1] === "SG90")
+        (p.libs ||
+        p.parts.some((r) => r[0] === "motors" && r[1].startsWith("SG90"))
           ? " · Library Manager → " + (p.libs || "Servo")
           : "");
   const parts = [
@@ -518,7 +519,11 @@ function lesson(p) {
       board === pi ? "pi" : board === esp ? "esp32" : "nano.webp",
     ],
     ...p.parts,
-    ["cables", board === pi ? "CSI" : "Jumper", board === pi ? null : "758-04"],
+    [
+      "cables",
+      board === pi ? "CSI · 15 pin" : "Ulash simlari",
+      board === pi ? "1647-03" : "758-04",
+    ],
   ];
   const safety = [
     "Ulashda quvvatni uzing. Motor uchun alohida manba va umumiy GND ishlating. 3,3 V pinlarga 5 V bermang.",
@@ -587,7 +592,7 @@ function lesson(p) {
       l,
       k === "cables" && board !== pi ? wires.length : 1,
     ]),
-    photos: parts.map((r) => r[2] || null),
+    photos: parts.map(([key, , image]) => image || id + "-" + key + ".webp"),
   };
 }
 export const workshops = [...basic, ...data.map(lesson)];

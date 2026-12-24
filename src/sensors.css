@@ -1,0 +1,216 @@
+.intro-cover {
+  position: relative;
+}
+.intro-tile .intro-cover img.intro-sensor {
+  position: absolute;
+  bottom: 4%;
+  right: 3%;
+  width: 34%;
+  height: 37%;
+  object-fit: contain;
+  background: white;
+  border: 2px solid white;
+  border-radius: 10px;
+  box-shadow: 0 3px 9px #19163522;
+  mix-blend-mode: normal;
+}
+.intro-cover:has(.intro-sensor) > img:first-child {
+  transform: translateX(-10%) scale(0.9);
+}
+.guide-choice,
+.sensor-pair,
+.sensor-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.guide-choice {
+  margin-bottom: 12px;
+}
+.guide-choice button,
+.sensor-card {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 18px;
+}
+.guide-choice button {
+  min-height: 72px;
+  padding: 9px 12px;
+  display: flex;
+  gap: 10px;
+  flex: 1;
+  text-align: left;
+  align-items: center;
+  min-width: 0;
+}
+.guide-choice button[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.guide-choice img {
+  width: 27%;
+  max-width: 62px;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 10px;
+  background: white;
+}
+.guide-choice span {
+  color: var(--sub);
+  font-size: 12px;
+}
+.guide-choice b {
+  display: block;
+  color: var(--accent);
+  font-size: 15px;
+  margin-top: 4px;
+}
+.guide-choice svg {
+  width: 17px;
+  margin-left: auto;
+}
+.sensor-guide {
+  min-width: 0;
+}
+.sensor-guide .photo-guide {
+  position: static;
+}
+.sensor-card {
+  padding: 20px;
+  overflow-wrap: anywhere;
+}
+.sensor-card h2 {
+  font-size: 21px;
+}
+.sensor-card p,
+.sensor-card summary,
+.sensor-card a {
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 14px 0;
+}
+.sensor-card summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.sensor-card a {
+  color: var(--accent);
+}
+.sensor-card pre {
+  max-width: 100%;
+  overflow: auto;
+}
+.sensor-card .codebar a {
+  margin: 0;
+}
+.sensor-pair {
+  margin: 14px 0;
+  justify-content: center;
+  background: var(--tint);
+  color: var(--ink);
+  padding: 14px;
+  border-radius: 15px;
+}
+.sensor-pair figure {
+  flex: 1;
+  text-align: center;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  min-width: 0;
+}
+.sensor-pair img {
+  display: block;
+  width: 100%;
+  height: clamp(88px, 11vw, 145px);
+  object-fit: contain;
+  border-radius: 12px;
+  background: white;
+  margin-bottom: 8px;
+}
+.pin-list button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1fr minmax(38px, 1fr) 1fr 26px;
+  gap: 6px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 1px;
+  font-size: 13px;
+  color: inherit;
+}
+.pin-list i {
+  border-top: 3px dashed var(--lead);
+}
+.pin-list button[aria-pressed="true"] i {
+  border-top-style: solid;
+}
+.pin-list span {
+  color: var(--lead);
+  font-size: 20px;
+  display: grid;
+  place-items: center;
+}
+.pin-list small {
+  grid-column: 1/-1;
+  font-size: 12px;
+  color: var(--sub);
+}
+.sensor-actions {
+  margin-top: 15px;
+}
+.sensor-actions .plain {
+  margin-left: auto;
+}
+.sensor-value {
+  display: grid;
+  background: #151531;
+  color: #95ffdb;
+  border-radius: 16px;
+  gap: 9px;
+  margin-top: 12px;
+  padding: 16px;
+}
+.sensor-value output {
+  font-weight: 700;
+  font-size: 24px;
+}
+.sensor-value input {
+  width: 100%;
+  accent-color: #6ce2be;
+  min-height: 30px;
+}
+[data-mode="dark"] :is(.guide-choice button, .sensor-card) {
+  background: #1e2139;
+  color: white;
+}
+@media (max-width: 550px) {
+  .guide-choice {
+    gap: 6px;
+  }
+  .guide-choice button {
+    gap: 6px;
+    padding: 6px;
+  }
+  .guide-choice b {
+    font-size: 13px;
+  }
+  .guide-choice svg {
+    display: none;
+  }
+  .sensor-card {
+    padding: 14px;
+  }
+  .sensor-actions .primary {
+    font-size: 13px;
+    padding: 9px;
+  }
+}
+.pin-list button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.sensor-guide .sensor-actions .primary:disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+}

@@ -1,6 +1,6 @@
 """Run against a local Vite instance with Python Playwright and Chromium."""
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 import os
 import shutil
 
@@ -20,12 +20,11 @@ with sync_playwright() as pw:
         el(selector).first.click()
 
     el(".card").first.wait_for()
-    assert el(".card").count() == 8
-    click(".pager button:last-child")
-    assert el(".card").count() == 8
-    click(".pager button:last-child")
-    assert el(".card").count() == 2
-    click(".pager button:nth-of-type(2)")
+    assert el(".card").count() == 18
+    click(".rail-nav button:last-child")
+    expect(el(".rail-nav input")).to_have_value("1")
+    el(".project-track").press("Home")
+    expect(el(".rail-nav input")).to_have_value("0")
     click(".card .save")
     click('a[href="#saved"]')
     assert el(".card").count() == 1
