@@ -177,12 +177,13 @@ Rasm brauzerda 1600 px gacha va WebP 85% sifatda optimallashtiriladi. Kichikroq 
 
 Logotip [egasi taqdim etgan rasm](https://chatgpt.com/s/m_6b2bb27995f081918a4583f11f89a879) asosida moslashtirildi. `public/parts` ichidagi dastlabki JPG fotosuratlar © Adafruit Industries. Manba URL shakli `https://cdn-shop.adafruit.com/640x480/<fayl nomi>`. [Servo va simlar](https://learn.adafruit.com/adafruit-arduino-lesson-14-servo-motors/parts), [LED](https://learn.adafruit.com/adafruit-arduino-lesson-2-leds/parts). Suratlar aniq mahsulot komplektatsiyasini kafolatlamaydi. Tijoriy tarqatishdan oldin foydalanish huquqlarini tekshiring yoki o‘z suratlaringizni yuklang.
 
-## Laboratoriya va baholash
+## Laboratoriya va AI ustoz
 
 - `/#lab` — LED zanjiri va servo PWM tajribalari. Ikki terminalni tanlab sim ulang. Ulangan terminalni qayta bosish simni uzadi. Namunaviy zanjir uchun + → R1, R2 → A, K → −. 5 V manba, 330 Ω rezistor va 2 V LED bilan tok taxminan 9,1 mA. Servo modelida 50 Hz signalning 1000–2000 μs oralig‘i 0–180° ga chiziqli o‘giriladi. Bu soddalashtirilgan mashqlar. Haqiqiy komponent parametrlari turlicha.
-- `/#lab/quiz` — asosiy 11 ta dars uchun 33 savol, har bir to‘g‘ri javob 10 ball. Mehmon rejimi mashq uchun. Profilga kirilganda eng yaxshi natija saqlanadi. Takroriy topshirish ballni jamlamaydi. Yangi darslarga test qo‘shish uchun `server/learning.js` dagi bankka dars ID bo‘yicha uch tildagi savollarni qo‘shing.
-- `/#lab/awards` — 3/3 natija uchun ism, dars, sana va noyob ID bilan Lemase test sertifikati. Brauzerning chop etish oynasidan PDF sifatida saqlang. Bu dars testiga oid ichki hujjat.
 - `/#lab/mentor` — AI ustoz maketi. Model, tarmoq so‘rovi va chat tarixi yo‘q.
-- `drizzle/0003_learning.sql` baholar va sertifikatlar jadvalini qo‘shadi. Lokal Docker serveri migratsiyani boshlanishda bajaradi. Yangilashdan oldin ma’lumotlar hajmini zaxiralang.
+
+Testlar, ballar va sertifikatlar vaqtincha o‘chirilgan. Oldingi natijalar bazada saqlanadi. Qayta yoqish uchun `src/features.js` ichidagi `assessmentsEnabled` qiymatini `true` qilib, server va frontendni qayta yig‘ing.
+
+`drizzle/0003_learning.sql` baholar va sertifikatlar jadvalini qo‘shadi. Lokal Docker serveri migratsiyani boshlanishda bajaradi. Yangilashdan oldin ma’lumotlar hajmini zaxiralang.
 
 8 loyihadagi barcha 46 ta detal qatorida fotosurat bor. [Qo‘shimcha fotosuratlar va manbalar](public/parts/SOURCES.txt) orasida Adafruit, Arduino, Pololu, Waveshare, SunFounder, GEPRC, BETAFPV, SpeedyBee va RaceDayQuads bor. Ayrim suratlar komponent turini yoki to‘plamning asosiy qismini ko‘rsatadi. Xaridda darsdagi kuchlanish, tok, o‘lcham va ulanishlarni tekshiring. Savdo uchun alohida ishlatishdan avval manbaning litsenziya shartlarini tekshiring.

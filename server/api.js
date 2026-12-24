@@ -1,3 +1,4 @@
+import { assessmentsEnabled } from "../src/features.js";
 import { learning } from "./learning.js";
 import { assets } from "../src/partPhotos.js";
 import { studio, geometry } from "./studio.js";
@@ -307,6 +308,8 @@ async function api(req, env, authenticate, trace) {
       .prepare("SELECT * FROM members WHERE id=?")
       .bind(actor.id)
       .first());
+  if (path === "/api/quiz" && !assessmentsEnabled)
+    return json({ error: "Topilmadi." }, 404);
   if (path === "/api/quiz")
     return learning({
       db,

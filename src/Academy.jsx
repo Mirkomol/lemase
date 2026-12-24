@@ -1,3 +1,4 @@
+import { assessmentsEnabled } from "./features.js";
 import React, { useState, useEffect } from "react";
 import {
   FlaskConical,
@@ -22,8 +23,12 @@ const tests = l("Testlar", "Quizzes", "Тесты"),
   points = l("ball", "points", "баллов");
 const tabs = [
   ["lab", l("Laboratoriya", "Lab", "Лаборатория"), FlaskConical],
-  ["quiz", tests, BrainCircuit],
-  ["awards", certificates, Trophy],
+  ...(assessmentsEnabled
+    ? [
+        ["quiz", tests, BrainCircuit],
+        ["awards", certificates, Trophy],
+      ]
+    : []),
   ["mentor", l("AI ustoz", "AI tutor", "ИИ-наставник"), MessagesSquare],
 ];
 function Mentor() {
@@ -312,11 +317,15 @@ function Results({ id, items, user }) {
   );
 }
 export default function Academy({ id = "lab", items, user }) {
-  const current = id.startsWith("award-")
-    ? "awards"
-    : tabs.some((x) => x[0] === id)
-      ? id
-      : "quiz";
+  const current = !assessmentsEnabled
+    ? id === "mentor"
+      ? "mentor"
+      : "lab"
+    : id.startsWith("award-")
+      ? "awards"
+      : tabs.some((x) => x[0] === id)
+        ? id
+        : "quiz";
   return (
     <section className="academy">
       <div className="lab-links">
@@ -345,7 +354,7 @@ export default function Academy({ id = "lab", items, user }) {
       ) : current === "mentor" ? (
         <Mentor />
       ) : (
-        <Results {...{ items, user, id }} />
+        assessmentsEnabled && <Results {...{ items, user, id }} />
       )}
     </section>
   );

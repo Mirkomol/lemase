@@ -1,3 +1,4 @@
+import { assessmentsEnabled } from "../src/features.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, mkdtempSync, rmSync } from "node:fs";
@@ -319,35 +320,49 @@ test("GLB reports real geometry and rejects malformed meshes", async (t) => {
   invalid.writeUInt32LE(0, 16);
   await admin("files?name=invalid.glb", "POST", invalid, 400);
 });
-test("Quizzes grade on the server, keep personal best and issue one certificate", async (t) => {
-  const { client } = setup(t),
-    guest = client(),
-    student = client(),
-    other = client();
-  const info = await guest("quiz");
-  assert.equal(Object.keys(info.questions).length, 11);
-  for (const questions of Object.values(info.questions)) {
-    assert.equal(questions.length, 3);
-    assert.ok(questions.every((q) => q.length === 4 && q[3].length === 3));
-  }
-  const attempt = { lesson: "arduino", answers: [0, 1, 2] };
-  assert.equal((await guest("quiz", "POST", attempt)).serial, undefined);
-  await student("auth", "POST", person);
-  await student(
-    "quiz",
-    "POST",
-    { lesson: "bogus", answers: attempt.answers },
-    400,
-  );
-  await student("quiz", "POST", { lesson: "arduino", answers: [1] }, 400);
-  const poor = { lesson: "arduino", answers: [1, 1, 1], best: 3 };
-  assert.equal((await student("quiz", "POST", poor)).best, 1);
-  const result = await student("quiz", "POST", attempt);
-  assert.equal(result.best, 3);
-  assert.ok(result.serial && result.earned);
-  assert.equal((await student("quiz", "POST", poor)).best, 3);
-  assert.equal((await student("quiz", "POST", attempt)).serial, result.serial);
-  assert.equal((await student("quiz")).scores.length, 1);
-  await other("auth", "POST", { ...person, email: "quiz2@example.test" });
-  assert.deepEqual((await other("quiz")).scores, []);
-});
+if (!assessmentsEnabled)
+  test("Disabled quizzes do not expose scores or accept submissions", async (t) => {
+    const { client } = setup(t),
+      ask = client();
+    await ask("quiz", "GET", undefined, 404);
+    await ask("auth", "POST", person);
+    await ask("quiz", "GET", undefined, 404);
+    await ask("quiz", "POST", { lesson: "arduino", answers: [0, 1, 2] }, 404);
+    assert.equal((await ask("bootstrap")).items.length, 11);
+  });
+else
+  test("Quizzes grade on the server, keep personal best and issue one certificate", async (t) => {
+    const { client } = setup(t),
+      guest = client(),
+      student = client(),
+      other = client();
+    const info = await guest("quiz");
+    assert.equal(Object.keys(info.questions).length, 11);
+    for (const questions of Object.values(info.questions)) {
+      assert.equal(questions.length, 3);
+      assert.ok(questions.every((q) => q.length === 4 && q[3].length === 3));
+    }
+    const attempt = { lesson: "arduino", answers: [0, 1, 2] };
+    assert.equal((await guest("quiz", "POST", attempt)).serial, undefined);
+    await student("auth", "POST", person);
+    await student(
+      "quiz",
+      "POST",
+      { lesson: "bogus", answers: attempt.answers },
+      400,
+    );
+    await student("quiz", "POST", { lesson: "arduino", answers: [1] }, 400);
+    const poor = { lesson: "arduino", answers: [1, 1, 1], best: 3 };
+    assert.equal((await student("quiz", "POST", poor)).best, 1);
+    const result = await student("quiz", "POST", attempt);
+    assert.equal(result.best, 3);
+    assert.ok(result.serial && result.earned);
+    assert.equal((await student("quiz", "POST", poor)).best, 3);
+    assert.equal(
+      (await student("quiz", "POST", attempt)).serial,
+      result.serial,
+    );
+    assert.equal((await student("quiz")).scores.length, 1);
+    await other("auth", "POST", { ...person, email: "quiz2@example.test" });
+    assert.deepEqual((await other("quiz")).scores, []);
+  });

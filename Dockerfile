@@ -7,7 +7,7 @@ COPY . .
 RUN npm test && npm run build \
     && mkdir -p /runtime/src \
     && cp -R dist server drizzle package.json /runtime/ \
-    && cp src/projects.js src/introductions.js src/lessons.js src/partPhotos.js /runtime/src/
+    && cp src/projects.js src/introductions.js src/lessons.js src/partPhotos.js src/features.js /runtime/src/
 
 FROM base AS runtime
 ENV NODE_ENV=production LEMASE_DATA=/data

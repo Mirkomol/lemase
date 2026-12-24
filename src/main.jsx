@@ -1,4 +1,5 @@
 /** @jsxImportSource ./i18n */
+import { assessmentsEnabled } from "./features.js";
 import { localizedLesson } from "./studio";
 import { lang, t } from "./i18n/translate";
 document.documentElement.lang = lang;
@@ -58,8 +59,12 @@ function Shortcuts() {
     <div className="academy-access">
       {[
         ["lab", "Laboratoriya", FlaskConical],
-        ["lab/quiz", "Testlar", BrainCircuit],
-        ["lab/awards", "Sertifikatlar", Trophy],
+        ...(assessmentsEnabled
+          ? [
+              ["lab/quiz", "Testlar", BrainCircuit],
+              ["lab/awards", "Sertifikatlar", Trophy],
+            ]
+          : []),
         ["lab/mentor", "AI ustoz", MessagesSquare],
       ].map(([route, label, Icon]) => (
         <a key={route} href={"#" + route}>
@@ -982,6 +987,10 @@ function App({ data, reload }) {
   }, []);
   const saveProgress = (id, val) => setProgress((pr) => ({ ...pr, [id]: val }));
   useEffect(() => {
+    if (!assessmentsEnabled && page === "lab" && id && id !== "mentor") {
+      history.replaceState(history.state, "", "#lab");
+      routeTo("lab");
+    }
     document.title =
       t(
         page === "lab"
@@ -1003,7 +1012,7 @@ function App({ data, reload }) {
     go,
     saved,
     progress,
-    quiz: true,
+    quiz: assessmentsEnabled,
     toggle: (id) => setSaved(toggled(saved, id)),
     open: (p) => {
       setQ("");
