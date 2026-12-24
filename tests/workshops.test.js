@@ -5,7 +5,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { Box3, Vector3 } from "three";
-import { labs, workshops, source } from "../src/workshops.js";
+import { devices, labs, workshops, source } from "../src/workshops.js";
 import { createMotion } from "../src/motion.js";
 function bytes(file) {
   const buf = readFileSync("public/" + file);
@@ -35,7 +35,7 @@ test("Bench plate is a closed 150 × 80 × 3 mm solid with four through holes", 
   assert.equal(points.size - edges.size + attr.count / 3, 2 - 2 * 4);
 });
 for (const p of workshops)
-  test("Arduino workshop · " + p.id, async () => {
+  test("Workshop · " + p.id, async () => {
     const gltf = await new GLTFLoader()
       .setMeshoptDecoder(MeshoptDecoder)
       .parseAsync(bytes("models/" + p.id + ".glb"), "");
@@ -47,10 +47,45 @@ for (const p of workshops)
       .setFromObject(root.getObjectByName("frame"), true)
       .getSize(new Vector3())
       .multiplyScalar(100 / 3);
-    assert.deepEqual([dims.x, dims.z, dims.y].map(Math.round), sizes);
+    const device = devices[p.id];
+    const expected = device ? [...device.size, 4] : sizes;
+    assert.deepEqual([dims.x, dims.z, dims.y].map(Math.round), expected);
+    const stl = new STLLoader().parse(
+      bytes("prints/" + (device?.id || "bench") + ".stl"),
+    );
+    const vertices = [];
+    root.getObjectByName("frame").traverse((m) => {
+      if (m.isMesh)
+        for (let i = 0; i < m.geometry.attributes.position.count; i++) {
+          const v = new Vector3()
+            .fromBufferAttribute(m.geometry.attributes.position, i)
+            .applyMatrix4(m.matrixWorld);
+          vertices.push(new Vector3(v.x, -v.z, v.y).multiplyScalar(100 / 3));
+        }
+    });
+    const printed = Array.from(
+      { length: stl.attributes.position.count },
+      (_, i) => new Vector3().fromBufferAttribute(stl.attributes.position, i),
+    );
+    for (const [a, b] of [
+      [vertices, printed],
+      [printed, vertices],
+    ]) {
+      const error = Math.max(
+        ...a.map((v) => Math.min(...b.map((w) => w.distanceTo(v)))),
+      );
+      assert.ok(error < 0.03, p.id + " deviation " + error);
+    }
     const motion = createMotion(p, gltf);
     for (let i = 1; i < p.wires.length; i++)
       assert.ok(root.getObjectByName("lead" + i));
+    if (device) {
+      motion.seek(0.18);
+      assert.ok(motion.readout);
+      motion.seek(0.69);
+      motion.stop();
+      return;
+    }
     for (const [pin] of p.wires)
       if (pin.startsWith("D"))
         assert.ok(p.code.includes("pinMode(" + pin.slice(1) + ","));

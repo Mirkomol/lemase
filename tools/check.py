@@ -20,17 +20,22 @@ with sync_playwright() as pw:
         el(selector).first.click()
 
     el(".card").first.wait_for()
-    assert el(".card").count() == 18
+    assert el(".card").count() == 8
+    click(".pager button:last-child")
+    assert el(".card").count() == 8
+    click(".pager button:last-child")
+    assert el(".card").count() == 2
+    click(".pager button:nth-of-type(2)")
     click(".card .save")
     click('a[href="#saved"]')
     assert el(".card").count() == 1
     click(".brand")
     click(".chips button:nth-child(3)")
-    assert el(".card").count() == 3
+    assert el(".card").count() == 5
     click(".filter-btn")
     click(".filter label")
     click(".filter .primary")
-    assert el(".card").count() == 1
+    assert el(".card").count() == 3
     click(".brand")
     el("input[type=search]").fill("HC-SR04")
     assert el(".card").count() == 4
@@ -39,6 +44,7 @@ with sync_playwright() as pw:
     el("dialog .tools").wait_for()
     click("dialog .viewer .see3d:not(.badge)")
     page.keyboard.press("Escape")
+    el("input[type=search]").fill("Aqlli robot mashina")
     click(".card:has(img.car) h3 button")
     el(".tools").wait_for()
     click(".tools button")

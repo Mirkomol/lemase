@@ -356,4 +356,5 @@ def drone():
 
 exec(open("tools/projects.py").read())
 exec(open("tools/bench.py").read())
+exec(open("tools/devices.py").read())
 exec(open("tools/scene.py").read())

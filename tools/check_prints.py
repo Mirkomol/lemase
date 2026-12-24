@@ -22,13 +22,17 @@ with sync_playwright() as pw:
         page.goto(url)
     loc = page.locator
     loc(".print-mini").first.wait_for()
-    assert loc("button.print-mini").count() == len(kits)
+
     for i, key in enumerate(
         ["arm", "car", "bot", "drone", "weather", "tank", "light", "radar"]
     ):
         kit = kits[key]
         page.set_viewport_size({"width": 390 if i % 2 else 1366, "height": 855})
-        loc("article").filter(has=loc("img." + key)).locator(".print-mini").click()
+        if not offline:
+            page.goto(url+"#home/"+key)
+            loc("button.print-link").click()
+        else:
+            loc("article").filter(has=loc("img." + key)).locator(".print-mini").click()
         loc(".print-stage canvas").wait_for()
         assert loc(".print-list button:not(.all-stl)").count() == len(kit["files"])
         assert loc(".print-dialog").evaluate("d=>d.scrollWidth<=d.clientWidth")

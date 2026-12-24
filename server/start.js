@@ -14,6 +14,7 @@ const mime = {
   ".webp": "image/webp",
   ".glb": "model/gltf-binary",
   ".woff2": "font/woff2",
+  ".stl": "model/stl",
   ".zip": "application/zip",
 };
 const server = createServer();
@@ -29,6 +30,14 @@ middleware({
 server.on("request", (req, res) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "same-origin");
+  res.setHeader(
+    "Content-Security-Policy",
+    "default-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval'",
+  );
+  res.setHeader(
+    "Permissions-Policy",
+    "camera=(), microphone=(), geolocation=()",
+  );
   if (req.url === "/healthz") return res.end("ok");
   api(req, res, () => {
     try {

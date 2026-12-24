@@ -362,7 +362,27 @@ function Catalog({
   index,
   setIndex,
 }) {
-  const [order, sort] = useState("path");
+  const [order, sort] = useState(() => {
+    try {
+      return sessionStorage.getItem("lemase:order") || "path";
+    } catch {
+      return "path";
+    }
+  });
+  const pagingKey = JSON.stringify([page, q, board, filter, order]);
+  const [paging, setPaging] = useState(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem("lemase:page")) || {};
+    } catch {
+      return {};
+    }
+  });
+  const catalogRef = useRef(null);
+  useEffect(() => {
+    try {
+      sessionStorage.setItem("lemase:order", order);
+    } catch {}
+  }, [order]);
   const [filters, show] = useState(false);
   useEffect(() => {
     const f = (e) => {
@@ -428,6 +448,21 @@ function Catalog({
   if (order === "time") data.sort((a, b) => a.time - b.time);
   if (order === "name")
     data.sort((a, b) => t(a.title).localeCompare(t(b.title), lang));
+  const perPage = 8,
+    pages = Math.ceil(data.length / perPage);
+  const current =
+    paging.key === pagingKey
+      ? Math.min(pages || 1, Math.max(1, Number(paging.number) || 1))
+      : 1;
+  const offset = (current - 1) * perPage;
+  function turn(number) {
+    const next = { key: pagingKey, number };
+    setPaging(next);
+    try {
+      sessionStorage.setItem("lemase:page", JSON.stringify(next));
+    } catch {}
+    catalogRef.current?.scrollIntoView({ block: "start" });
+  }
   const n = filter.level.length + filter.time.length;
   return (
     <>
@@ -436,7 +471,7 @@ function Catalog({
       {home && !q && !!introductions.length && (
         <IntroList courses={introductions} store={store} />
       )}
-      <section className="catalog">
+      <section className="catalog" ref={catalogRef}>
         <div className="row titlebar">
           <h2>
             {q
@@ -494,7 +529,7 @@ function Catalog({
           <IntroList {...{ courses, store }} />
         )}
         <div className="grid">
-          {data.map((p) => {
+          {data.slice(offset, offset + perPage).map((p) => {
             const pr = store.progress[p.id];
             return (
               <article className="card" key={p.id}>
@@ -533,6 +568,41 @@ function Catalog({
             );
           })}
         </div>
+        {pages > 1 && (
+          <div className="pager" role="navigation" aria-label="Sahifalar">
+            <span aria-live="polite">
+              {offset + 1}–{Math.min(data.length, offset + perPage)} /{" "}
+              {data.length}
+            </span>
+            <button
+              disabled={current === 1}
+              onClick={() => turn(current - 1)}
+              aria-label="Oldingi sahifa"
+            >
+              <ChevronLeft />
+            </button>
+            {Array.from({ length: pages }, (_, i) => i + 1)
+              .filter(
+                (i) => i === 1 || i === pages || Math.abs(current - i) <= 1,
+              )
+              .map((i) => (
+                <button
+                  key={i}
+                  aria-current={i === current ? "page" : undefined}
+                  onClick={() => turn(i)}
+                >
+                  {i}
+                </button>
+              ))}
+            <button
+              disabled={current === pages}
+              onClick={() => turn(current + 1)}
+              aria-label="Keyingi sahifa"
+            >
+              <ChevronLeft style={{ transform: "rotate(180deg)" }} />
+            </button>
+          </div>
+        )}
         {!data.length && !(courses.length && (!home || q)) && (
           <div className="blank">
             <Compass />

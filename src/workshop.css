@@ -573,3 +573,51 @@
     order: 0;
   }
 }
+.catalog {
+  scroll-margin-top: 24px;
+}
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 32px auto 18px;
+  flex-wrap: wrap;
+}
+.pager span {
+  font-size: 14px;
+  color: var(--sub);
+  font-weight: 600;
+  margin-right: 12px;
+}
+.pager button {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  font-weight: 700;
+}
+.pager button:hover {
+  border-color: var(--accent);
+}
+.pager button[aria-current] {
+  background: #6045ed;
+  color: white;
+  box-shadow: 0 5px 12px #6847f337;
+}
+.pager button:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+@media (max-width: 480px) {
+  .pager span {
+    width: 100%;
+    text-align: center;
+    margin: 0 0 5px;
+  }
+  .pager {
+    gap: 5px;
+  }
+}

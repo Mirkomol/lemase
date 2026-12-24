@@ -196,16 +196,16 @@ Bosh sahifada tungi rejim tanlovi brauzerda saqlanadi. **Komponentlar ensikloped
 
 Mashq oldindan berilgan tartibni tekshiradi. U real tok, to‘qnashuv va mexanik yukni hisoblamaydi. Eski modellarda ayrim qismlar bitta guruhga birlashtirilgan, vintlar joyi shartli. Admin yuklaydigan GLB faylida yuqori darajadagi obyekt nomlarini detallar kalitlariga moslang. Yangi GLB uchun individual harakatlar klipini model ichiga kiriting. Dron mashqi USB orqali qiyalik ma’lumotlarini o‘qishga mo‘ljallangan. LiPo va parraklarni yeching.
 
-### Arduino Uno R3 mashqlari
+### Ustaxona loyihalari
 
-10 ta dars, dastur generatori va manba havolalari `src/workshops.js` ichida. LED ketma-ketligi va animatsiyasi umumiy vaqt jadvalidan foydalanadi. Qidiruvda HC-SR04 ni tanlash orqali masofa va to‘xtash mashqlarini topish mumkin. Bir xil elektr sxemasi turli dasturlar bilan ishlatiladi. Darsdagi kodni tahrirlash tayyor simulyatsiyani avtomatik o‘zgartirmaydi.
+Katalog 8 tadan sahifalanadi. Tartib va oxirgi sahifa joriy tabda saqlanadi. 10 ta ustaxona darsi, elektron sxemalar va manba havolalari `src/workshops.js` ichida. Birinchi LED va masofa o‘lchagichga shlagbaum, OLED taymer, Raspberry Pi kamera, strelkali gigrometr, aylanuvchi stend, sensorli chiroq, qopqoq va eshik indikatori qo‘shilgan. Avvalgi ID bo‘yicha admin tahrirlagan darslar bazada qoladi. Tayyor animatsiya mikrokontroller kodini bajarmaydi. [Bosma, resurs va xavfsizlik hisoboti](AUDIT.md).
 
 - [Arduino misollari](https://github.com/arduino/arduino-examples/tree/main/examples) — Blink, Fade, BlinkWithoutDelay, Arrays va ForLoopIteration.
 - [Adafruit HC-SR04](https://learn.adafruit.com/distance-measurement-ultrasound-hcsr04) — 5 V Echo chiqishi va 3,3 V kirishlarni himoyalash.
 - [Betaflight Safety](https://betaflight.com/docs/wiki/guides/current/Safety) va [MSP](https://github.com/betaflight/betaflight/blob/master/src/main/msp/msp.c) — stend xavfsizligi va MSP_ATTITUDE.
 - [Arduino Servo](https://github.com/arduino-libraries/Servo/blob/master/examples/Sweep/Sweep.ino), [TB6612](https://learn.adafruit.com/adafruit-tb6612-h-bridge-dc-stepper-motor-driver-breakout/pinouts), [DHT](https://learn.adafruit.com/dht/overview), [Raspberry Pi kamera](https://www.raspberrypi.com/documentation/computers/camera_software.html), [ESP32 GPIO](https://docs.espressif.com/projects/arduino-esp32/en/latest/api/gpio.html).
 
-`sh tools/build-benches.sh` buyrug‘i Blender 4.3 va npm paketlari bilan GLB, WebP va umumiy `public/prints/bench.stl` faylini qayta yaratadi. Taglik 150 × 80 × 3 mm. M3 uchun to‘rtta Ø3,4 mm teshik stendga mahkamlashga mo‘ljallangan. Uno uchun izolyatsion tirgak ishlating. Maket plata yopishtiriladi. Simlar yo‘nalishi va plata tasviri soddalashtirilgan. Elektr ulanishi uchun **Sxema** dagi pinlarni ishlating. Haqiqiy printer va qurilmada tekshirish zarur.
+`sh tools/build-benches.sh` Blender 4.3 va npm paketlari bilan 10 ta ustaxona modelini yaratadi. Bitta model uchun `sh tools/build-benches.sh gate` ishlating. Asosiy ikki darsda `bench.stl` 150 × 80 × 3 mm. Boshqa sakkizta darsning 4 mm qalinlikdagi tagliklari alohida. Ø3,4 mm teshiklar M3 bilan stendga mahkamlashga mo‘ljallangan. Platani alohida izolyatsion tirgak bilan o‘rnating. Qolgan konstruksiya karton, tayyor modul va mahkamlagichlardan yasaladi. Simlar tasviri soddalashtirilgan. Elektr ulanishi uchun sxemani ishlating.
 
 Eski 8 ta ZIP uchun **Barcha detallar** tugmasi bir nechta STL bo‘lganda fayllarni bir xil masshtabda yonma-yon ko‘rsatadi. **STL mosligi** bo‘limi muallif to‘plami va dars orasidagi farqlarni tushuntiradi. `npm test` yangi taglik yopiq ekanini, teshiklar, GLB o‘lchami, sim guruhlari va animatsiya qaytishini tekshiradi.
 

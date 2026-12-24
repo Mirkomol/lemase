@@ -78,6 +78,8 @@ export function localBackend(
     },
   };
   const limits = new Map();
+  let nextSweep = 0;
+  let activeHashes = 0;
   async function authenticate(req, ip) {
     const token = digest(
       req.headers
@@ -108,6 +110,12 @@ export function localBackend(
       }
       const now = Date.now(),
         until = now + 7 * 86400000;
+      if (now >= nextSweep) {
+        nextSweep = now + 60000;
+        for (const [key, times] of limits)
+          if (times.at(-1) <= now - 60000) limits.delete(key);
+      }
+      requireOk(limits.has(ip) || limits.size < 10000, "Server band.", 429);
       const attempts = (limits.get(ip) || []).filter((t) => now - t < 60000);
       requireOk(
         attempts.length < 12,
@@ -129,7 +137,14 @@ export function localBackend(
         .prepare("SELECT * FROM accounts WHERE email=?")
         .get(email);
       const salt = account?.salt ?? randomBytes(16).toString("hex");
-      const pass = await hash(password, salt);
+      requireOk(activeHashes < 4, "Server band.", 429);
+      activeHashes++;
+      let pass;
+      try {
+        pass = await hash(password, salt);
+      } finally {
+        activeHashes--;
+      }
       let id = account?.id;
       if (action === "register") {
         requireOk(

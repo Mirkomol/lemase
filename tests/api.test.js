@@ -368,3 +368,24 @@ else
     await other("auth", "POST", { ...person, email: "quiz2@example.test" });
     assert.deepEqual((await other("quiz")).scores, []);
   });
+
+test("Streamed payloads respect limits even without a length header", async () => {
+  const { payload } = await import("../server/api.js");
+  const request = () =>
+    new Request("https://example.test/api", {
+      method: "POST",
+      duplex: "half",
+      body: new ReadableStream({
+        start(c) {
+          c.enqueue(new Uint8Array([1, 2]));
+          c.enqueue(new Uint8Array([3, 4]));
+          c.close();
+        },
+      }),
+    });
+  await assert.rejects(payload(request(), 3), (e) => e.status === 413);
+  assert.deepEqual(
+    [...new Uint8Array(await payload(request(), 4))],
+    [1, 2, 3, 4],
+  );
+});

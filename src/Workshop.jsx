@@ -245,6 +245,8 @@ function Build({ p, close }) {
   for (const item of pieces.slice(0, n))
     counts[item.key] = (counts[item.key] || 0) + 1;
   const placed = Object.keys(counts);
+  if ((id === "timer" && counts.display) || (id === "booth" && counts.camera))
+    placed.push("moving");
   for (let i = 0; i < Math.min(bolt, bolts); i++)
     placed.push("bolt" + [1, 2, 3, 0][i]);
   if (bench) {
@@ -460,7 +462,7 @@ export function Guide({ p }) {
         ))}
       </ol>
       <p>{p.setup}</p>
-      {id !== "tank" && (
+      {id !== "tank" && id !== "booth" && (
         <p>
           USB orqali ulang. Arduino IDE → Tools → Board va Port ni tanlang. Kod
           → Verify → Upload. Port ko‘rinmasa, USB kabelni tekshiring.

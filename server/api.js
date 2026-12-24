@@ -23,7 +23,7 @@ const originals = [
     ...p,
     kind: "project",
     published: true,
-    filename: p.id + ".ino",
+    filename: p.id + (p.id === "booth" ? ".py" : ".ino"),
     version: 0,
   })),
   ...introductions.map((p) => ({
@@ -61,9 +61,33 @@ export function requireOk(
 export async function payload(req, max = 200000) {
   const size = req.headers.get("Content-Length");
   requireOk(!size || Number(size) <= max, "Fayl juda katta.", 413);
-  const bytes = await req.arrayBuffer();
-  requireOk(bytes.byteLength <= max, "Hajm cheklovdan oshdi.", 413);
-  return bytes;
+  if (!req.body) return new ArrayBuffer(0);
+  const reader = req.body.getReader(),
+    chunks = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > max) {
+        reader.cancel().catch(() => {});
+        throw json({ error: "Hajm cheklovdan oshdi." }, 413);
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  if (chunks.length === 1 && chunks[0].buffer.byteLength === total)
+    return chunks[0].buffer;
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return out.buffer;
 }
 export async function body(req) {
   const text = new TextDecoder().decode(await payload(req));

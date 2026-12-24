@@ -12,7 +12,7 @@ import {
   FileArchive,
   Info,
 } from "lucide-react";
-import { labs } from "./workshops";
+import { labs, devices } from "./workshops";
 import kits from "./prints.json";
 import "./printing.css";
 
@@ -25,7 +25,8 @@ const lengthText = ({ files, bytes }) =>
   files.length + " " + t("ta STL") + " · " + Math.ceil(bytes / 1024) + " KB";
 
 export function PrintLink({ p, open, compact = false }) {
-  const kit = kits[p.template || p.id];
+  const kit = kits[p.template || p.id],
+    device = devices[p.template || p.id];
   if (p.print)
     return (
       <a
@@ -42,11 +43,15 @@ export function PrintLink({ p, open, compact = false }) {
     return (
       <a
         className={compact ? "print-mini" : "print-link"}
-        href="./prints/bench.stl"
-        download="Lemase-M3.stl"
+        href={"./prints/" + (device?.id || "bench") + ".stl"}
+        download={"Lemase-" + (device?.id || "bench") + "-M3.stl"}
       >
         <Download />
-        {compact ? "STL" : "STL · 150 × 80 × 3 mm · 4 × Ø3.4 mm"}
+        {compact
+          ? "STL"
+          : "STL · " +
+            (device ? [...device.size, 4] : [150, 80, 3]).join(" × ") +
+            " mm · 4 × Ø3.4 mm"}
       </a>
     );
   if (!kit || p.hideKit) return null;
@@ -78,6 +83,7 @@ export function PrintLink({ p, open, compact = false }) {
       </button>
       <details className="guide">
         <summary>STL mosligi</summary>
+        <strong>Muqobil to‘plam · 3D maketdan farq qiladi</strong>
         <p>{kit.info}</p>
         <p>{kit.tip}</p>
       </details>
@@ -174,6 +180,7 @@ function PrintFiles({ kit, p }) {
             <h3>{kit.title}</h3>
             <span>{kit.files.length} ta STL</span>
           </div>
+          <strong>Muqobil to‘plam · 3D maketdan farq qiladi</strong>
           <p>{kit.info}</p>
           <div className="print-list" aria-label="STL fayllari">
             {kit.files.length > 1 && (

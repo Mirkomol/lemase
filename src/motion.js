@@ -1,4 +1,4 @@
-import { labs } from "./workshops.js";
+import { labs, devices } from "./workshops.js";
 import * as T from "three";
 
 const y = new T.Vector3(0, 1, 0),
@@ -133,6 +133,138 @@ export function createMotion(p, g) {
       root.quaternion.copy(start).premultiply(rotation);
     };
     return clip("360° ko‘rish", 10, turn, () => turn(0));
+  }
+  if (devices[p.id]) {
+    const seconds = {
+      gate: 6,
+      timer: 30,
+      booth: 30,
+      dial: 10,
+      platter: 14,
+      touch: 4,
+      lid: 6,
+      door: 5,
+    }[p.id];
+    let screen,
+      texture,
+      ctx,
+      last = -1;
+    if (p.id === "timer" && typeof document !== "undefined") {
+      const canvas = document.createElement("canvas");
+      canvas.width = 256;
+      canvas.height = 128;
+      ctx = canvas.getContext("2d");
+      texture = new T.CanvasTexture(canvas);
+      texture.colorSpace = T.SRGBColorSpace;
+      screen = new T.Mesh(
+        new T.PlaneGeometry(0.72, 0.4),
+        new T.MeshBasicMaterial({ map: texture }),
+      );
+      const display = parts.display;
+      display.updateMatrix();
+      screen.position.copy(
+        point(0.54, 0.77, 0.244).applyMatrix4(display.matrix.clone().invert()),
+      );
+      screen.scale.set(1 / display.scale.x, 1 / display.scale.y, 1);
+      screen.visible = false;
+      display.add(screen);
+    }
+    const mats = [];
+    parts[p.id === "door" ? "red" : "moving"].traverse((o) => {
+      if (o.isMesh && o.material.emissive)
+        mats.push([o.material, o.material.emissive.clone()]);
+    });
+    const light = (on) =>
+      mats.forEach(([m]) =>
+        m.emissive.copy(m.color).multiplyScalar(on ? 1.7 : 0),
+      );
+    const sim = clip(
+      p.board + " · demo",
+      seconds,
+      (t) => {
+        const s = t * seconds,
+          open = ease((t - 0.12) * 7) - ease((t - 0.68) * 7);
+        const z = point(0, 0, 1);
+        switch (p.id) {
+          case "gate":
+            rotate(
+              ["moving"],
+              z,
+              (open * 65 * Math.PI) / 180,
+              point(-0.26, 1.55, 0.46),
+            );
+            sim.readout = "D2 · " + (open > 0.5 ? "LOW" : "HIGH");
+            break;
+          case "door":
+            rotate(["moving"], y, -open * 1.3, point(-0.14, 1.31, 0));
+            light(open > 0.03);
+            sim.readout = "D2 · " + (open > 0.03 ? "HIGH" : "LOW");
+            break;
+          case "lid":
+            rotate(
+              ["moving"],
+              x,
+              (-open * 65 * Math.PI) / 180,
+              point(0, 2.13, -0.8),
+            );
+            sim.readout = s >= 0.72 && s < 2.08 ? "10 cm" : "30 cm";
+            break;
+          case "platter":
+            rotate(
+              ["moving"],
+              y,
+              ((Math.floor(s / 7) * 5 + Math.min(s % 7, 5)) * Math.PI) / 5,
+              point(0.52, 0, 0),
+            );
+            sim.readout = s % 7 < 5 ? "6 rpm" : "STOP";
+            break;
+          case "dial": {
+            const h = [42, 51, 68, 55][Math.floor(t * 4) % 4];
+            rotate(
+              ["moving"],
+              z,
+              ((50 - h) * Math.PI) / 150,
+              point(0.49, 1.33, 0.34),
+            );
+            sim.readout = h + " % RH";
+            break;
+          }
+          case "timer":
+            const secondsLeft = Math.ceil(30 - s);
+            sim.readout = secondsLeft + " s";
+            if (screen) {
+              screen.visible = true;
+              if (last !== secondsLeft) {
+                last = secondsLeft;
+                ctx.fillStyle = "#091329";
+                ctx.fillRect(0, 0, 256, 128);
+                ctx.fillStyle = "#4fffea";
+                ctx.font = "bold 94px monospace";
+                ctx.textAlign = "center";
+                ctx.fillText(secondsLeft, 128, 93);
+                ctx.fillRect(8, 108, secondsLeft * 8, 12);
+                texture.needsUpdate = true;
+              }
+            }
+            light(s % 1 < 0.5);
+            break;
+          case "touch":
+            light(open > 0.5);
+            sim.readout = "T0 · " + (open > 0.5 ? 36 : 92);
+            break;
+          case "booth":
+            light(s % 5 < 0.4);
+            sim.readout = "0" + Math.min(5, Math.floor(s / 5)) + ".jpg";
+            break;
+        }
+      },
+      () => {
+        if (screen) screen.visible = false;
+        mats.forEach(([m, c]) => m.emissive.copy(c));
+      },
+    );
+    if (texture) sim.dispose = () => texture.dispose();
+    return sim;
   }
   if (labs[p.id]) {
     const [count, ms, pattern, ref] = labs[p.id];
