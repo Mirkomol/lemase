@@ -892,6 +892,7 @@ export default function Admin({ data, reload, go, Preview }) {
             </div>
             <div className="row" style={{ flexWrap: "wrap" }}>
               <h1 style={{ color: "#181b30" }}>Boshqaruv paneli</h1>
+              {admin && <Monitor />}
               {admin && (
                 <button className="plain" onClick={() => showStats(true)}>
                   Analitika va tarix
@@ -1312,5 +1313,73 @@ function ProfileForm({ member, close, submit }) {
         </button>
       </form>
     </dialog>
+  );
+}
+
+function Monitor() {
+  const [open, toggle] = useState(false),
+    [m, set] = useState(null);
+  useEffect(() => {
+    if (!open) return;
+    let active = true,
+      timer;
+    async function poll() {
+      try {
+        const data = await api("monitor");
+        if (active) set(data);
+      } catch {
+        if (active) set(false);
+      }
+      if (active) timer = setTimeout(poll, 10000);
+    }
+    poll();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [open]);
+  return (
+    <>
+      <button className="plain" onClick={() => toggle(true)}>
+        Monitoring
+      </button>
+      {open && (
+        <Window title="Monitoring" close={() => toggle(false)}>
+          <div className="telemetry">
+            <p>
+              Joriy server nusxasi · har 10 soniyada yangilanadi · qayta ishga
+              tushganda hisob yangidan boshlanadi.
+            </p>
+            {m === false ? (
+              "API bilan aloqa uzildi"
+            ) : m === null ? (
+              "…"
+            ) : (
+              <div>
+                {[
+                  ["API", m.requests],
+                  ["4xx", m.clientErrors],
+                  ["5xx", m.errors],
+                  [
+                    "API · Ø",
+                    Math.round(m.totalMs / (m.requests || 1)) + " ms",
+                  ],
+                  ["DB", "✓ " + m.dbMs + " ms"],
+                  ["Uptime", m.uptime + " s"],
+                  ...(m.memory != null
+                    ? [["RAM · RSS", m.memory + " MiB"]]
+                    : []),
+                ].map(([k, v]) => (
+                  <section key={k}>
+                    {k}
+                    <h2>{v}</h2>
+                  </section>
+                ))}
+              </div>
+            )}
+          </div>
+        </Window>
+      )}
+    </>
   );
 }

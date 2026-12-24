@@ -1,6 +1,6 @@
 # Lemase
 
-Lemase — o‘zbek tilida elektronika va robototexnikani 3D modellar yordamida o‘rganish uchun veb-ilova. Sakkizta amaliy darsda Arduino Uno, Arduino Nano, ESP32 va Raspberry Pi 4 bilan ishlanadi.
+Lemase — o‘zbek tilida elektronika va robototexnikani 3D modellar yordamida o‘rganish uchun veb-ilova. 3 ta kirish darsi va 18 ta amaliy loyihada Arduino Uno, Arduino Nano, ESP32 va Raspberry Pi 4 bilan ishlanadi.
 
 ## Ishga tushirish
 
@@ -187,3 +187,28 @@ Testlar, ballar va sertifikatlar vaqtincha o‘chirilgan. Oldingi natijalar baza
 `drizzle/0003_learning.sql` baholar va sertifikatlar jadvalini qo‘shadi. Lokal Docker serveri migratsiyani boshlanishda bajaradi. Yangilashdan oldin ma’lumotlar hajmini zaxiralang.
 
 8 loyihadagi barcha 46 ta detal qatorida fotosurat bor. [Qo‘shimcha fotosuratlar va manbalar](public/parts/SOURCES.txt) orasida Adafruit, Arduino, Pololu, Waveshare, SunFounder, GEPRC, BETAFPV, SpeedyBee va RaceDayQuads bor. Ayrim suratlar komponent turini yoki to‘plamning asosiy qismini ko‘rsatadi. Xaridda darsdagi kuchlanish, tok, o‘lcham va ulanishlarni tekshiring. Savdo uchun alohida ishlatishdan avval manbaning litsenziya shartlarini tekshiring.
+
+## Virtual ustaxona
+
+Bosh sahifada tungi rejim tanlovi brauzerda saqlanadi. **Komponentlar ensiklopediyasi** nashrdagi loyihalardan tuziladi. Katalog dastlab murakkablik va vaqt bo‘yicha saralanadi. **Muallif tartibi** admin belgilagan tartibni qo‘llaydi.
+
+**Virtual yig‘ish** oynasida detalni tanlab, shaffof joyiga bosing yoki sudrab olib boring. Kichik ekranda **Joyiga qo‘yish** ham ishlaydi. Vintli mashqlarda raqamlarga rioya qiling. Har bir sim uchun avval manbani, so‘ng mos kontaktni tanlang. Barcha bosqichlardan so‘ng **Yoqish** tugmasi ochiladi. Orqaga qaytish yoki boshidan boshlash mumkin. Oynani yopish mashqni tugatadi. Dars qadami odatdagidek saqlanadi.
+
+Mashq oldindan berilgan tartibni tekshiradi. U real tok, to‘qnashuv va mexanik yukni hisoblamaydi. Eski modellarda ayrim qismlar bitta guruhga birlashtirilgan, vintlar joyi shartli. Admin yuklaydigan GLB faylida yuqori darajadagi obyekt nomlarini detallar kalitlariga moslang. Yangi GLB uchun individual harakatlar klipini model ichiga kiriting. Dron mashqi USB orqali qiyalik ma’lumotlarini o‘qishga mo‘ljallangan. LiPo va parraklarni yeching.
+
+### Arduino Uno R3 mashqlari
+
+10 ta dars, dastur generatori va manba havolalari `src/workshops.js` ichida. LED ketma-ketligi va animatsiyasi umumiy vaqt jadvalidan foydalanadi. Qidiruvda HC-SR04 ni tanlash orqali masofa va to‘xtash mashqlarini topish mumkin. Bir xil elektr sxemasi turli dasturlar bilan ishlatiladi. Darsdagi kodni tahrirlash tayyor simulyatsiyani avtomatik o‘zgartirmaydi.
+
+- [Arduino misollari](https://github.com/arduino/arduino-examples/tree/main/examples) — Blink, Fade, BlinkWithoutDelay, Arrays va ForLoopIteration.
+- [Adafruit HC-SR04](https://learn.adafruit.com/distance-measurement-ultrasound-hcsr04) — 5 V Echo chiqishi va 3,3 V kirishlarni himoyalash.
+- [Betaflight Safety](https://betaflight.com/docs/wiki/guides/current/Safety) va [MSP](https://github.com/betaflight/betaflight/blob/master/src/main/msp/msp.c) — stend xavfsizligi va MSP_ATTITUDE.
+- [Arduino Servo](https://github.com/arduino-libraries/Servo/blob/master/examples/Sweep/Sweep.ino), [TB6612](https://learn.adafruit.com/adafruit-tb6612-h-bridge-dc-stepper-motor-driver-breakout/pinouts), [DHT](https://learn.adafruit.com/dht/overview), [Raspberry Pi kamera](https://www.raspberrypi.com/documentation/computers/camera_software.html), [ESP32 GPIO](https://docs.espressif.com/projects/arduino-esp32/en/latest/api/gpio.html).
+
+`sh tools/build-benches.sh` buyrug‘i Blender 4.3 va npm paketlari bilan GLB, WebP va umumiy `public/prints/bench.stl` faylini qayta yaratadi. Taglik 150 × 80 × 3 mm. M3 uchun to‘rtta Ø3,4 mm teshik stendga mahkamlashga mo‘ljallangan. Uno uchun izolyatsion tirgak ishlating. Maket plata yopishtiriladi. Simlar yo‘nalishi va plata tasviri soddalashtirilgan. Elektr ulanishi uchun **Sxema** dagi pinlarni ishlating. Haqiqiy printer va qurilmada tekshirish zarur.
+
+Eski 8 ta ZIP uchun **Barcha detallar** tugmasi bir nechta STL bo‘lganda fayllarni bir xil masshtabda yonma-yon ko‘rsatadi. **STL mosligi** bo‘limi muallif to‘plami va dars orasidagi farqlarni tushuntiradi. `npm test` yangi taglik yopiq ekanini, teshiklar, GLB o‘lchami, sim guruhlari va animatsiya qaytishini tekshiradi.
+
+### Monitoring
+
+Admin panelidagi **Monitoring** 10 soniyada bir marta `GET /api/monitor` orqali joriy jarayon yoki Worker nusxasining API so‘rovlari, 4xx, 5xx, o‘rtacha javob vaqti, DB tekshiruvi va ish vaqtini ko‘rsatadi. Node.js versiyasida RSS ham mavjud. Statik fayllar va monitoring so‘rovlarining o‘zi hisobga kirmaydi. Sanagichlar xotirada turadi va qayta ishga tushganda noldan boshlanadi. Worker nusxalari orasida jamlanmaydi.

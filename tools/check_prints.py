@@ -22,7 +22,7 @@ with sync_playwright() as pw:
         page.goto(url)
     loc = page.locator
     loc(".print-mini").first.wait_for()
-    assert loc(".print-mini").count() == len(kits)
+    assert loc("button.print-mini").count() == len(kits)
     for i, key in enumerate(
         ["arm", "car", "bot", "drone", "weather", "tank", "light", "radar"]
     ):
@@ -30,7 +30,7 @@ with sync_playwright() as pw:
         page.set_viewport_size({"width": 390 if i % 2 else 1366, "height": 855})
         loc("article").filter(has=loc("img." + key)).locator(".print-mini").click()
         loc(".print-stage canvas").wait_for()
-        assert loc(".print-list button").count() == len(kit["files"])
+        assert loc(".print-list button:not(.all-stl)").count() == len(kit["files"])
         assert loc(".print-dialog").evaluate("d=>d.scrollWidth<=d.clientWidth")
         if os.getenv("CHECK_IMAGES") and i < 2:
             page.screenshot(path=os.environ["CHECK_IMAGES"] + "/print-" + key + ".png")
@@ -42,7 +42,7 @@ with sync_playwright() as pw:
             assert "LICENSE.txt" in zip.namelist()
             assert kit["source"] in zip.read("Lemase.txt").decode()
             for j, part in enumerate(kit["files"]):
-                loc(".print-list button").nth(j).click()
+                loc(".print-list button:not(.all-stl)").nth(j).click()
                 assert loc(".print-size strong").inner_text() == part["label"]
                 with page.expect_download() as event:
                     loc(".single-download").click()

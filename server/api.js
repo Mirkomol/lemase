@@ -1,3 +1,4 @@
+import { workshops } from "../src/workshops.js";
 import { assessmentsEnabled } from "../src/features.js";
 import { learning } from "./learning.js";
 import { assets } from "../src/partPhotos.js";
@@ -16,6 +17,13 @@ const originals = [
     published: true,
     featured: ["drone", "arm", "car"].includes(p.id),
     filename: p.id + (p.id === "tank" ? ".py" : ".ino"),
+    version: 0,
+  })),
+  ...workshops.map((p) => ({
+    ...p,
+    kind: "project",
+    published: true,
+    filename: p.id + ".ino",
     version: 0,
   })),
   ...introductions.map((p) => ({
@@ -483,6 +491,18 @@ async function api(req, env, authenticate, trace) {
     "Faqat administrator uchun.",
     403,
   );
+  if (path === "/api/monitor" && method === "GET") {
+    const start = Date.now();
+    await db.prepare("SELECT 1 AS ok").first();
+    return json({
+      ...monitor,
+      dbMs: Date.now() - start,
+      uptime: Math.floor((Date.now() - monitor.since) / 1000),
+      memory: env.LOCAL
+        ? Math.round(process.memoryUsage().rss / 1048576)
+        : null,
+    });
+  }
   if (path === "/api/files" && method === "GET") {
     return json(
       (await db.prepare("SELECT * FROM media ORDER BY created DESC").all())
@@ -647,7 +667,25 @@ async function api(req, env, authenticate, trace) {
   }
   return json({ error: "Topilmadi." }, 404);
 }
+const monitor = {
+  since: Date.now(),
+  requests: 0,
+  errors: 0,
+  clientErrors: 0,
+  totalMs: 0,
+};
 export async function handle(req, env, authenticate) {
+  const start = Date.now();
+  const response = await respond(req, env, authenticate);
+  if (new URL(req.url).pathname !== "/api/monitor") {
+    monitor.requests++;
+    monitor.totalMs += Date.now() - start;
+    if (response.status >= 500) monitor.errors++;
+    else if (response.status >= 400) monitor.clientErrors++;
+  }
+  return response;
+}
+async function respond(req, env, authenticate) {
   try {
     const trace = {};
     const res = await api(req, env, authenticate, trace);

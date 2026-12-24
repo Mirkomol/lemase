@@ -1,0 +1,575 @@
+.academy-access {
+  grid-template-columns: 1.6fr 1fr 1fr 1fr;
+  grid-auto-flow: row;
+}
+.academy-access button,
+.open-book,
+.ordering,
+.build-tools button,
+.work-pop button:not(.primary),
+.work-pop input,
+.guide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 630;
+  background: white;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  min-height: 44px;
+}
+.academy-access button svg,
+.open-book svg {
+  color: var(--accent);
+  flex: none;
+}
+.ordering {
+  max-width: 100%;
+  cursor: pointer;
+}
+.hero .hero-info {
+  width: 51%;
+}
+.hero .hero-info h1 {
+  font-size: clamp(34px, 3.4vw, 49px);
+  max-width: 12em;
+}
+.hero-try {
+  font-size: 14px;
+  font-weight: 690;
+  color: #5134c6;
+}
+.hero {
+  min-height: 362px;
+}
+.build-btn {
+  background: linear-gradient(118deg, #5334d0, #7759ff);
+  color: white;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  margin-top: 12px;
+  border-radius: 15px;
+  padding: 14px 17px;
+  font-weight: 700;
+}
+.build-btn svg:last-child {
+  margin-left: auto;
+}
+.build-btn:hover {
+  filter: brightness(1.1);
+}
+.guide {
+  display: block;
+  background: #f4f4fb;
+  line-height: 1.55;
+  margin: 12px 0;
+  font-weight: 450;
+}
+.guide summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.guide li,
+.guide p {
+  margin: 9px 0;
+  font-size: 14px;
+}
+.guide a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.readout:not(:empty) {
+  position: absolute;
+  left: 12px;
+  top: 60px;
+  border-radius: 12px;
+  padding: 9px;
+  background: #121c36e8;
+  color: #63ffdb;
+  font: 600 13px monospace;
+}
+.work-pop {
+  padding: 0;
+  width: min(960px, 95vw);
+  overscroll-behavior: contain;
+}
+.work-pop > section,
+.telemetry {
+  padding: 22px;
+}
+.work-pop header,
+.build-tools,
+.dex article a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.work-pop header {
+  margin-bottom: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  padding-block: 5px;
+}
+.work-pop h2 {
+  font-size: 21px;
+}
+.work-pop input {
+  width: 100%;
+  margin-bottom: 12px;
+}
+.work-pop button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.work-pop button:hover:not(:disabled, .primary),
+.work-pop button[aria-pressed="true"],
+.open-book:hover,
+.academy-access button:hover {
+  border-color: var(--accent);
+  background: #edeaff;
+  color: #5939d7;
+}
+.dex,
+.assembly {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+}
+.dex article {
+  padding: 14px;
+  border-radius: 22px;
+  color: #fff;
+  background: linear-gradient(140deg, #191a40, #432a89 70%, #234d6c);
+  max-height: 66dvh;
+  overflow: auto;
+}
+.relic {
+  background: radial-gradient(circle, #fff 0%, #fff 53%, #cacaff);
+  border-radius: 14px;
+  position: relative;
+  height: clamp(155px, 24dvh, 260px);
+  display: grid;
+  place-items: center;
+  color: #5d48e6;
+}
+.relic img {
+  width: 80%;
+  height: 100%;
+  position: absolute;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.relic strong,
+.relic small {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: #252249;
+  color: #8ef4df;
+  z-index: 1;
+}
+.relic small {
+  left: auto;
+  right: 8px;
+  top: auto;
+  bottom: 8px;
+}
+.dex h2,
+.build-next h3 {
+  margin: 12px 0;
+}
+.dex article b {
+  color: #8ef4df;
+}
+.dex article p,
+.build-next p,
+.telemetry p {
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 10px 0;
+}
+.dex article a {
+  padding: 9px 0;
+  border-top: 1px solid #ffffff44;
+  font-size: 14px;
+}
+.part-inventory,
+.bin,
+.build-next,
+.telemetry > div {
+  display: grid;
+  gap: 7px;
+  align-content: start;
+  overflow: auto;
+  max-height: 66dvh;
+}
+.part-inventory button:not(.primary),
+.bin button:not(.primary) {
+  justify-content: flex-start;
+  text-align: left;
+}
+.part-inventory img,
+.bin img {
+  width: 48px;
+  height: 42px;
+  object-fit: contain;
+  border-radius: 7px;
+  background: white;
+}
+.build-model {
+  position: relative;
+  height: clamp(290px, 49dvh, 520px);
+}
+.build-tools {
+  margin-block: 10px;
+}
+.build-tools progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.build-next .bin {
+  max-height: 31dvh;
+}
+.build-next small,
+.assembly small {
+  color: var(--sub);
+  font-weight: 650;
+}
+.build-next h3 {
+  font-size: 20px;
+  margin-block: 6px;
+}
+.build-next [role="status"] {
+  color: #bc3f29;
+}
+.connect,
+.fasten,
+.telemetry > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.connect button {
+  width: 100%;
+  margin-bottom: 7px;
+  overflow-wrap: anywhere;
+}
+.fasten button:not(.primary) {
+  background: #dce1ed;
+  height: 72px;
+}
+.fasten button:disabled svg {
+  transform: rotate(270deg);
+  color: #209c61;
+  transition: transform 0.35s;
+}
+.telemetry section {
+  border: 1px solid var(--line);
+  padding: 15px;
+  border-radius: 14px;
+}
+@media (max-width: 900px) {
+  .academy-access {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .academy-access button {
+    font-size: 13px;
+    padding: 8px;
+    gap: 5px;
+  }
+  .hero .hero-info h1 {
+    font-size: 32px;
+  }
+  .hero .hero-info .primary {
+    font-size: 14px;
+    padding: 10px;
+  }
+}
+@media (max-width: 675px) {
+  .hero .hero-info {
+    width: 100%;
+  }
+  .hero {
+    height: auto;
+    min-height: 0;
+    padding-bottom: 225px;
+  }
+  .hero .showcase {
+    height: 175px;
+  }
+  .hero .hero-info h1 {
+    font-size: 30px;
+  }
+  .hero-try {
+    font-size: 12px;
+  }
+  .hero .actions {
+    margin-top: 10px;
+  }
+  .ordering {
+    order: 4;
+    flex: 1;
+    font-size: 13px;
+    min-width: 0;
+  }
+  .work-pop > section {
+    padding: 10px;
+  }
+  .work-pop h2 {
+    font-size: 17px;
+  }
+  .work-pop header {
+    margin-bottom: 5px;
+  }
+  .dex,
+  .assembly {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .dex article {
+    max-height: 43dvh;
+  }
+  .part-inventory {
+    max-height: 24dvh;
+  }
+  .build-model {
+    height: 30dvh;
+    min-height: 210px;
+  }
+  .build-next {
+    max-height: none;
+    overflow: visible;
+  }
+  .build-next .bin {
+    max-height: 20dvh;
+  }
+  .build-next button:not(.primary) {
+    font-size: 13px;
+    padding: 7px;
+  }
+}
+:root[data-mode="dark"] {
+  --line: #383b55;
+  --sub: #b8bdd4;
+  --accent: #9c88ff;
+  color: #efeefe;
+  background: #101224;
+}
+[data-mode="dark"] body {
+  background: #101224;
+}
+[data-mode="dark"]
+  :is(
+    header,
+    nav,
+    .card,
+    .panel,
+    .filter-btn,
+    .chips button,
+    .parts-menu button,
+    .plain,
+    dialog,
+    .tabs,
+    .part,
+    .guide,
+    .ordering,
+    .open-book,
+    .academy-access > *,
+    .work-pop button:not(.primary),
+    input,
+    textarea,
+    select,
+    .intro-panel,
+    .photo-guide,
+    .admin section,
+    .shop-form,
+    .basket > *,
+    .shop-card,
+    .lab-links a,
+    .print-link,
+    .print-list button,
+    .window-head,
+    .filters,
+    .step-select,
+    .steplist button,
+    .wire,
+    .account-menu,
+    .compose-demo
+  ) {
+  background: #1e2139;
+  color: #f3f3ff;
+  border-color: var(--line);
+}
+[data-mode="dark"]
+  :is(
+    .meta,
+    .chipline,
+    .panel p,
+    .admin h1,
+    nav a,
+    .intro-heading p,
+    .guide li,
+    .parts-menu button,
+    .print-right p,
+    .print-size,
+    .print-link small,
+    .shop p,
+    .admin p,
+    .step-tasks label,
+    .tabs button,
+    .step-select,
+    .language,
+    .card-info,
+    .part b
+  ) {
+  color: #ced3ea !important;
+}
+[data-mode="dark"]
+  :is(
+    .tabs button.active,
+    .chips button.active,
+    .chips .selected,
+    .parts-menu .selected,
+    .part.active,
+    nav a.active,
+    .work-pop button[aria-pressed="true"]
+  ) {
+  background: #473898;
+  color: #fff !important;
+}
+[data-mode="dark"]
+  :is(
+    .hero,
+    .viewer,
+    .print-stage,
+    .thumb,
+    .intro-card,
+    .practice,
+    .check,
+    .print-advice,
+    .trial,
+    .hint,
+    .see3d,
+    .icon,
+    .level,
+    .search,
+    .intro-tile,
+    .guide-stage,
+    .shop-img,
+    .print-mini,
+    .intro-content,
+    .intro-body,
+    .shop-hero
+  ) {
+  color: #1b1c33;
+}
+[data-mode="dark"]
+  :is(
+    .hero,
+    .viewer,
+    .practice,
+    .check,
+    .print-advice,
+    .trial,
+    .hint,
+    .intro-tile,
+    .intro-content,
+    .shop-hero
+  )
+  p {
+  color: #434862 !important;
+}
+[data-mode="dark"] .search input {
+  background: transparent;
+  color: #1e2239;
+}
+[data-mode="dark"] .brand-word {
+  filter: brightness(0) invert(1);
+}
+[data-mode="dark"] .primary {
+  background: #6848ef;
+  color: white;
+}
+[data-mode="dark"] .build-next [role="status"] {
+  color: #ffac96;
+}
+[data-mode="dark"] .brand {
+  background: white;
+  border-radius: 12px;
+  padding: 2px 6px;
+}
+[data-mode="dark"] .brand-word {
+  filter: none;
+}
+[data-mode="dark"] .wrap.top .search input {
+  background: transparent;
+  color: #161934;
+}
+[data-mode="dark"]
+  :is(
+    .intro-tile,
+    .print-dialog > .row,
+    .shop-grid article,
+    .purchase,
+    .filter,
+    .notice,
+    .step-tasks label,
+    .steplist,
+    .shop-filter button,
+    .intro-content,
+    .intro-panel,
+    .intro-steps button,
+    .photo-guide p,
+    .wire.active span,
+    .admin .row h1,
+    .shop-tools,
+    .admin .row,
+    .admin .admin-heading
+  ) {
+  background: #1e2139;
+  color: #efeefe !important;
+}
+[data-mode="dark"] .intro-content :is(p, li) {
+  color: #c5cde7 !important;
+}
+[data-mode="dark"]
+  .intro-content
+  :is(.intro-callout, .experiment, .intro-callout p, .experiment p) {
+  color: #282a41 !important;
+}
+[data-mode="dark"] .intro-tile .intro-project {
+  color: #b8bdd4;
+}
+[data-mode="dark"] .print-dialog .icon {
+  color: #212337;
+}
+[data-mode="dark"] .search kbd {
+  color: #20223b;
+}
+[data-mode="dark"] .intro-panel .intro-content h2 {
+  color: white;
+}
+[data-mode="dark"] .admin .admin-heading h1 {
+  color: white !important;
+}
+@media (min-width: 1051px) {
+  .titlebar {
+    gap: 12px;
+  }
+  .titlebar .chips button {
+    padding-inline: 12px;
+  }
+  .titlebar .filter-wrap {
+    order: 0;
+  }
+}

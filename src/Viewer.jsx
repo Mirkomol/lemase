@@ -20,7 +20,7 @@ import {
 import { createMotion } from "./motion";
 import "./motion.css";
 import { partNames } from "./projects";
-export default function Viewer({ p, focus, pick, full }) {
+export default function Viewer({ p, focus, pick, full, assembly }) {
   const [playing, play] = useState(false),
     [show, showPlayer] = useState(false),
     [rate, speed] = useState(1);
@@ -63,7 +63,12 @@ export default function Viewer({ p, focus, pick, full }) {
     [loaded, set] = useState(false),
     [large, resize] = useState(false);
   const active = useRef({});
-  active.current = { focus, explode };
+  const meter = useRef(null);
+  active.current = { focus, explode, assembly, pick };
+  useEffect(() => {
+    if (loaded === true && assembly?.started) start();
+    else if (assembly && !assembly.started) closePlayer();
+  }, [loaded, assembly?.started]);
   useEffect(() => {
     const escape = (e) => {
       if (e.key === "Escape") resize(false);
@@ -130,7 +135,8 @@ export default function Viewer({ p, focus, pick, full }) {
         tan = Math.tan(T.MathUtils.degToRad(17));
       distance = 0;
       root.updateMatrixWorld();
-      root.traverseVisible((o) => {
+      const visit = active.current.assembly ? "traverse" : "traverseVisible";
+      root[visit]((o) => {
         if (o.isMesh) {
           const a = o.geometry.attributes.position,
             index = o.geometry.index;
@@ -157,22 +163,72 @@ export default function Viewer({ p, focus, pick, full }) {
     };
     const obs = new ResizeObserver(bounds);
     obs.observe(host);
+    // Packed stock GLBs combine matching motors and wheels by material.
+    // Sort triangles once by quadrant, then reveal one unit per placement.
+    function indexUnits(obj, id) {
+      const quadrants = id === "car" || id === "drone";
+      if (
+        !active.current.assembly ||
+        p.glb ||
+        !["car", "tank", "drone", "bot"].includes(id) ||
+        !["wheels", "motors"].includes(obj.name)
+      )
+        return;
+      obj.updateMatrixWorld(true);
+      const pos = new T.Vector3();
+      obj.traverse((m) => {
+        if (!m.isMesh) return;
+        const g = m.geometry,
+          attr = g.attributes.position,
+          idx = g.index;
+        const bins = Array.from({ length: quadrants ? 4 : 2 }, () => []);
+        for (let i = 0; i < (idx?.count ?? attr.count); i += 3) {
+          const a = idx ? idx.getX(i) : i;
+          pos.fromBufferAttribute(attr, a).applyMatrix4(m.matrixWorld);
+          const slot = Number(pos.x > 0) + (quadrants && pos.z > 0 ? 2 : 0);
+          bins[slot].push(
+            a,
+            idx ? idx.getX(i + 1) : i + 1,
+            idx ? idx.getX(i + 2) : i + 2,
+          );
+        }
+        g.setIndex(bins.flat());
+        m.userData.ends = bins.map((_, j) =>
+          bins.slice(0, j + 1).reduce((sum, bin) => sum + bin.length, 0),
+        );
+      });
+    }
     let isAnimated = false;
     function style() {
       const { focus, explode } = active.current;
       for (const { obj, origin, diff } of groups) {
         if (!isAnimated)
           obj.position.copy(origin).addScaledVector(diff, explode ? 1 : 0);
+        const build = active.current.assembly;
+        const ghost =
+          (build?.target === obj.name || build?.cable === obj.name) &&
+          !build.placed.includes(obj.name);
+        if (build)
+          obj.visible =
+            ghost ||
+            build.placed.includes(obj.name) ||
+            (build.started && p.glb);
         const dim =
-          focus &&
-          groups.some((g) => g.obj.name === focus) &&
-          obj.name !== focus;
+          ghost ||
+          (focus &&
+            groups.some((g) => g.obj.name === focus) &&
+            obj.name !== focus &&
+            !(focus === "cables" && /^lead[0-9]+$/.test(obj.name)));
         obj.traverse((o) => {
           if (o.isMesh) {
+            if (build && o.userData.ends) {
+              const num = (build.counts[obj.name] || 0) + Number(ghost);
+              o.geometry.setDrawRange(0, o.userData.ends[num - 1] ?? Infinity);
+            }
             const m = o.material;
             if (m.isMeshBasicMaterial && m.map) return;
             m.transparent = !!dim;
-            m.opacity = dim ? 0.105 : 1;
+            m.opacity = ghost ? 0.38 : dim ? 0.105 : 1;
             m.depthWrite = !dim;
             m.needsUpdate = true;
           }
@@ -192,6 +248,8 @@ export default function Viewer({ p, focus, pick, full }) {
       draw(t) {
         isAnimated = true;
         this.motion.seek(t);
+        if (meter.current)
+          meter.current.textContent = this.motion.readout || "";
         render();
       },
       stop() {
@@ -264,6 +322,7 @@ export default function Viewer({ p, focus, pick, full }) {
           });
         });
         ops.current.motion = createMotion({ ...p, id: p.template || p.id }, g);
+        root.children.forEach((obj) => indexUnits(obj, p.template || p.id));
         bounds();
         style();
         set(true);
@@ -282,6 +341,17 @@ export default function Viewer({ p, focus, pick, full }) {
         Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 4
       )
         return;
+      hitTest(e);
+    };
+    if (active.current.assembly) {
+      canvas.ondragover = (e) => e.preventDefault();
+      canvas.ondrop = (e) => {
+        e.preventDefault();
+        if (root && e.dataTransfer.types.includes("application/x-lemase-part"))
+          hitTest(e);
+      };
+    }
+    function hitTest(e) {
       const rc = new T.Raycaster(),
         b = canvas.getBoundingClientRect();
       rc.setFromCamera(
@@ -291,10 +361,17 @@ export default function Viewer({ p, focus, pick, full }) {
         },
         camera,
       );
-      let hit = rc.intersectObject(root)[0]?.object;
+      const targets = root.children.filter(
+        (o) =>
+          o.visible &&
+          (!active.current.assembly?.target ||
+            o.name === active.current.assembly.target),
+      );
+      let hit = rc.intersectObjects(targets)[0]?.object;
       while (hit && hit.parent !== root) hit = hit.parent;
-      pick(hit && active.current.focus !== hit.name ? hit.name : "");
-    };
+      const name = /^lead[0-9]+$/.test(hit?.name) ? "cables" : hit?.name;
+      active.current.pick(name && active.current.focus !== name ? name : "");
+    }
     return () => {
       stopped = true;
       obs.disconnect();
@@ -307,7 +384,7 @@ export default function Viewer({ p, focus, pick, full }) {
       canvas.remove();
     };
   }, [p.template || p.id, p.glb, p.view[0], p.view[1]]);
-  useEffect(() => ops.current.style?.(), [focus, explode]);
+  useEffect(() => ops.current.style?.(), [focus, explode, assembly]);
   return (
     <div
       className={"viewer " + (large ? "large" : "")}
@@ -335,7 +412,9 @@ export default function Viewer({ p, focus, pick, full }) {
             {focus
               ? ((p.template || p.id) === "bot" && focus === "sensor"
                   ? "Yuz paneli"
-                  : partNames[focus] || focus) + " ×"
+                  : partNames[focus] ||
+                    p.parts.find((part) => part[0] === focus)?.[1] ||
+                    focus) + " ×"
               : "3D model"}
           </button>
           <div className="tools">
@@ -365,7 +444,9 @@ export default function Viewer({ p, focus, pick, full }) {
               <RotateCcw />
             </button>
           </div>
-          {ops.current.motion &&
+          {show && <output className="readout" ref={meter} />}
+          {(!assembly || assembly.started) &&
+            ops.current.motion &&
             (show ? (
               <div className="motion-panel">
                 <div className="motion-title">{ops.current.motion.title}</div>
@@ -418,7 +499,7 @@ export default function Viewer({ p, focus, pick, full }) {
                 Animatsiya
               </button>
             ))}
-          {!show && (
+          {!show && !assembly && (
             <button
               className={"see3d " + (explode ? "selected" : "")}
               onClick={() => split(!explode)}

@@ -23,3 +23,4 @@ Fotosuratlar komponent turlarini tushuntiruvchi namunalar. Ayrim qatorlarda to�
 - [usbc.webp · www.adafruit.com](https://www.adafruit.com/images/480x360/4298-04.jpg)
 - [wheel.webp · www.adafruit.com](https://www.adafruit.com/images/480x360/3766-00.jpg)
 - [wheels.webp · a.pololu-files.com](https://a.pololu-files.com/picture/0J3533.1200x627.jpg?2587b5adeef7a232076d64ff1d0a5e99)
+base.webp — Lemase, Blender, tools/bench.py · STL render

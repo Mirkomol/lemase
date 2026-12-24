@@ -64,6 +64,7 @@ test("Sessions, owner access, learning state and logout", async (t) => {
   });
   await ask("files", "GET", undefined, 403);
   await ask("members", "GET", undefined, 403);
+  await ask("monitor", "GET", undefined, 403);
   const state = {
     progress: { car: { index: 1, done: false } },
     saved: ["car"],
@@ -84,6 +85,7 @@ test("Sessions, owner access, learning state and logout", async (t) => {
   assert.deepEqual((await ask("bootstrap")).state, state);
   db.promote(person.email);
   assert.equal((await ask("bootstrap")).user.admin, true);
+  assert.ok((await ask("monitor")).requests > 0);
   await ask(
     "members",
     "POST",
@@ -106,7 +108,7 @@ test("Content lifecycle, version conflicts, publishing, file integrity and clean
   await admin("auth", "POST", person);
   db.promote(person.email);
   const { items } = await admin("bootstrap");
-  assert.equal(items.length, 11);
+  assert.equal(items.length, 21);
   for (const p of items) await admin("items", "PUT", p);
   await admin("items", "PUT", items[0], 409);
   const files = {};
@@ -134,7 +136,7 @@ test("Content lifecycle, version conflicts, publishing, file integrity and clean
       published: false,
     };
     const created = await admin("items", "POST", input, 201);
-    assert.equal((await guest("bootstrap")).items.length, 11);
+    assert.equal((await guest("bootstrap")).items.length, 21);
     await admin(
       "files/" + files.jpg.split("/").pop(),
       "DELETE",
@@ -150,7 +152,7 @@ test("Content lifecycle, version conflicts, publishing, file integrity and clean
     assert.equal((await guest("bootstrap")).items.at(-1).title, "Edited");
     await guest(files.jpg.slice(5));
     await admin("items", "DELETE", published);
-    assert.equal((await guest("bootstrap")).items.length, 11);
+    assert.equal((await guest("bootstrap")).items.length, 21);
   }
   for (const asset of await admin("files")) {
     await admin("files/" + asset.id, "PUT", { name: "test" });
@@ -158,7 +160,7 @@ test("Content lifecycle, version conflicts, publishing, file integrity and clean
   }
   assert.equal((await admin("files")).length, 0);
   await admin("items", "DELETE", { ...items[0], version: 1 });
-  assert.equal((await guest("bootstrap")).items.length, 10);
+  assert.equal((await guest("bootstrap")).items.length, 20);
 });
 test("Hosted identity requires dispatch ID and configured owner email", async () => {
   const stmt = {
@@ -328,7 +330,7 @@ if (!assessmentsEnabled)
     await ask("auth", "POST", person);
     await ask("quiz", "GET", undefined, 404);
     await ask("quiz", "POST", { lesson: "arduino", answers: [0, 1, 2] }, 404);
-    assert.equal((await ask("bootstrap")).items.length, 11);
+    assert.equal((await ask("bootstrap")).items.length, 21);
   });
 else
   test("Quizzes grade on the server, keep personal best and issue one certificate", async (t) => {

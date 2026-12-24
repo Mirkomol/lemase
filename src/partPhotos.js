@@ -1,4 +1,6 @@
+import { workshops } from "./workshops.js";
 export const assets = {
+  ...Object.fromEntries(workshops.map((p) => [p.id, p.photos])),
   car: ["four.webp", "3777-00", "wheel.webp", "uno", "3942-00", "pack.webp"],
   arm: ["realarm.webp", "1143-08", "1143-08", "169-06", "esp32", "pwr5.webp"],
   tank: ["track3.webp", "3777-00", "wheels.webp", "pi", "3099-00", "usbc.webp"],

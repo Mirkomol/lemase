@@ -43,11 +43,11 @@ for (const p of projects)
     }
     const motion = createMotion(p, g);
     const before = snapshot(g.scene);
-    motion.seek(0.21);
+    motion.seek(p.id === "tank" ? 0.71 : 0.21);
     const after = snapshot(g.scene);
     assert.ok(after.flat().every(Number.isFinite));
     assert.notDeepEqual(after, before);
-    motion.seek(0.56);
+    motion.seek(p.id === "tank" ? 0.78 : 0.56);
     assert.notDeepEqual(snapshot(g.scene), after);
     motion.stop();
     assert.deepEqual(snapshot(g.scene), before);

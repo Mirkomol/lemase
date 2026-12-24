@@ -1,6 +1,7 @@
 /** @jsxImportSource ./i18n */
 import React, { useEffect, useRef, useState } from "react";
 import * as T from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Plus, Minus, RotateCcw } from "lucide-react";
@@ -67,13 +68,24 @@ function init(host) {
       render();
     },
     update(bytes) {
-      const geo = new STLLoader().parse(
-        bytes.buffer.slice(
-          bytes.byteOffset,
-          bytes.byteOffset + bytes.byteLength,
-        ),
+      const list = (Array.isArray(bytes) ? bytes : [bytes]).map((data) => {
+        const mesh = new STLLoader().parse(
+          data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength),
+        );
+        mesh.rotateX(-Math.PI / 2);
+        mesh.center();
+        mesh.computeBoundingBox();
+        return mesh;
+      });
+      const cols = Math.ceil(Math.sqrt(list.length)),
+        sizes = list.map((m) => m.boundingBox.getSize(new T.Vector3()));
+      const dx = Math.max(...sizes.map((s) => s.x)) + 5,
+        dz = Math.max(...sizes.map((s) => s.z)) + 5;
+      list.forEach((m, i) =>
+        m.translate((i % cols) * dx, sizes[i].y / 2, Math.floor(i / cols) * dz),
       );
-      geo.rotateX(-Math.PI / 2);
+      const geo = list.length === 1 ? list[0] : mergeGeometries(list);
+      if (list.length > 1) list.forEach((m) => m.dispose());
       geo.center();
       geo.computeBoundingBox();
       geo.computeBoundingSphere();

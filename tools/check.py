@@ -20,7 +20,7 @@ with sync_playwright() as pw:
         el(selector).first.click()
 
     el(".card").first.wait_for()
-    assert el(".card").count() == 8
+    assert el(".card").count() == 18
     click(".card .save")
     click('a[href="#saved"]')
     assert el(".card").count() == 1
@@ -33,13 +33,13 @@ with sync_playwright() as pw:
     assert el(".card").count() == 1
     click(".brand")
     el("input[type=search]").fill("HC-SR04")
-    assert el(".card").count() == 2
+    assert el(".card").count() == 4
     el("input[type=search]").fill("")
     click(".hero .see3d")
     el("dialog .tools").wait_for()
     click("dialog .viewer .see3d:not(.badge)")
     page.keyboard.press("Escape")
-    click(".card h3 button")
+    click(".card:has(img.car) h3 button")
     el(".tools").wait_for()
     click(".tools button")
     assert el(".large").count()

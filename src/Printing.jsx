@@ -12,6 +12,7 @@ import {
   FileArchive,
   Info,
 } from "lucide-react";
+import { labs } from "./workshops";
 import kits from "./prints.json";
 import "./printing.css";
 
@@ -37,6 +38,17 @@ export function PrintLink({ p, open, compact = false }) {
         {!compact && " yuklash"}
       </a>
     );
+  if (labs[p.template || p.id] && !p.hideKit && !p.glb)
+    return (
+      <a
+        className={compact ? "print-mini" : "print-link"}
+        href="./prints/bench.stl"
+        download="Lemase-M3.stl"
+      >
+        <Download />
+        {compact ? "STL" : "STL · 150 × 80 × 3 mm · 4 × Ø3.4 mm"}
+      </a>
+    );
   if (!kit || p.hideKit) return null;
   if (compact)
     return (
@@ -51,18 +63,25 @@ export function PrintLink({ p, open, compact = false }) {
       </button>
     );
   return (
-    <button className="print-link" onClick={() => open(p)}>
-      <img src={poster(p.template || p.id)} alt="" />
-      <span>
-        <strong>{kit.title}</strong>
-        <small>{lengthText(kit)}</small>
-      </span>
-      <span className="print-action">
-        <Printer />
-        3D chop etish
-        <ChevronRight />
-      </span>
-    </button>
+    <>
+      <button className="print-link" onClick={() => open(p)}>
+        <img src={poster(p.template || p.id)} alt="" />
+        <span>
+          <strong>{kit.title}</strong>
+          <small>{lengthText(kit)}</small>
+        </span>
+        <span className="print-action">
+          <Printer />
+          3D chop etish
+          <ChevronRight />
+        </span>
+      </button>
+      <details className="guide">
+        <summary>STL mosligi</summary>
+        <p>{kit.info}</p>
+        <p>{kit.tip}</p>
+      </details>
+    </>
   );
 }
 
@@ -70,7 +89,7 @@ function PrintFiles({ kit, p }) {
   const [index, select] = useState(0),
     [bundle, setBundle] = useState(null),
     [failed, error] = useState(false);
-  const file = kit.files[index];
+  const file = kit.files[index] || { label: "STL", size: [] };
   const url = archive(p.template || p.id);
   useEffect(() => {
     const abort = new AbortController();
@@ -93,7 +112,7 @@ function PrintFiles({ kit, p }) {
   }, [url, kit]);
   const [individual, setIndividual] = useState(null);
   useEffect(() => {
-    if (!bundle) return;
+    if (!bundle || index < 0) return;
     const blob = new Blob([bundle[file.name]], { type: "model/stl" });
     const link = URL.createObjectURL(blob);
     setIndividual({ file, link });
@@ -110,7 +129,11 @@ function PrintFiles({ kit, p }) {
             {bundle ? (
               <Suspense fallback={fallback}>
                 <STLPreview
-                  bytes={bundle[file.name]}
+                  bytes={
+                    index < 0
+                      ? kit.files.map((f) => bundle[f.name])
+                      : bundle[file.name]
+                  }
                   fallback={index === 0 ? fallback : null}
                 />
               </Suspense>
@@ -129,7 +152,9 @@ function PrintFiles({ kit, p }) {
           <div className="print-size">
             <span>
               <strong>{file.label}</strong>
-              <small>{file.size.join(" × ")} mm</small>
+              <small>
+                {index < 0 ? "Bir xil masshtab" : file.size.join(" × ") + " mm"}
+              </small>
             </span>
             {individual?.file === file && (
               <a
@@ -151,6 +176,16 @@ function PrintFiles({ kit, p }) {
           </div>
           <p>{kit.info}</p>
           <div className="print-list" aria-label="STL fayllari">
+            {kit.files.length > 1 && (
+              <button
+                className="all-stl"
+                aria-pressed={index === -1}
+                onClick={() => select(-1)}
+              >
+                <Box />
+                Barcha detallar
+              </button>
+            )}
             {kit.files.map((item, i) => (
               <button
                 key={item.name}

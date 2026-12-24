@@ -1,3 +1,4 @@
+import { labs } from "./workshops.js";
 import * as T from "three";
 
 const y = new T.Vector3(0, 1, 0),
@@ -8,7 +9,7 @@ const point = (...v) => new T.Vector3(...v);
 
 // The packed models share one mesh per material. Partition its triangle
 // indices once, keeping the original vertex attributes on the GPU.
-function rotors(group, drone) {
+function rotors(group, feet = false) {
   const spin = [];
   group.updateMatrix();
   const center = point();
@@ -23,8 +24,12 @@ function rotors(group, drone) {
     for (let i = 0; i < (geo.index?.count ?? pos.count); i += 3) {
       const a = geo.index ? geo.index.getX(i) : i;
       center.fromBufferAttribute(pos, a).applyMatrix4(group.matrix);
-      const key = drone
-        ? (center.x > 0 ? 1 : 0) + (center.z > 0 ? 2 : 0)
+      const key = feet
+        ? center.y > 1.29
+          ? 4
+          : center.x > 0
+            ? 1
+            : 0
         : center.z > 0
           ? 2
           : 0;
@@ -40,9 +45,7 @@ function rotors(group, drone) {
     for (const [k, indices] of sections) {
       const sx = k & 1 ? 1 : -1,
         sz = k & 2 ? 1 : -1;
-      const pivot = drone
-        ? point(2.5 * sx, 1.01, 2.35 * sz)
-        : point(0, 1, 1.53 * sz);
+      const pivot = feet ? point(0.741 * sx, 0.825, 0) : point(0, 1, 1.53 * sz);
       pivot.applyMatrix4(group.matrix.clone().invert());
       const g = new T.BufferGeometry();
       for (const [name, attr] of Object.entries(geo.attributes))
@@ -52,8 +55,8 @@ function rotors(group, drone) {
       group.add(part);
       spin.push((angle) => {
         part.quaternion.setFromAxisAngle(
-          drone ? y : x,
-          angle * (drone ? sx * sz : 1),
+          x,
+          angle * (feet ? (k === 4 ? 0 : sx) : 1),
         );
         part.position
           .copy(pivot)
@@ -131,27 +134,94 @@ export function createMotion(p, g) {
     };
     return clip("360° ko‘rish", 10, turn, () => turn(0));
   }
+  if (labs[p.id]) {
+    const [count, ms, pattern, ref] = labs[p.id];
+    const lights = [];
+    for (let i = 0; i < count; i++)
+      parts[["red", "yellow", "green"][i]].traverse((o) => {
+        if (o.isMesh && o.material.metalness < 0.5) {
+          const m = o.material,
+            base = m.emissive.clone();
+          lights.push((levels) =>
+            m.emissive
+              .copy(levels ? m.color : base)
+              .multiplyScalar(levels ? levels[i] * 2.5 : 1),
+          );
+        }
+      });
+    const sonar = ref === "HC-SR04";
+    const sim = clip(
+      sonar ? "HC-SR04 · demo" : "LED · demo",
+      sonar ? 6 : p.id === "fade" ? 5.1 : (ms * pattern.length) / 1000,
+      (t) => {
+        const distance = Math.round(25 + 15 * Math.cos(2 * Math.PI * t));
+        const mask = pattern[Math.floor(t * pattern.length) % pattern.length];
+        const levels = sonar
+          ? [Number(distance <= 20)]
+          : p.id === "fade"
+            ? [1 - Math.abs(2 * t - 1)]
+            : [mask & 1, (mask >> 1) & 1, (mask >> 2) & 1];
+        lights.forEach((set) => set(levels));
+        if (sonar)
+          sim.readout = distance + " cm · ECHO ≈ " + distance * 58 + " µs";
+      },
+      () => lights.forEach((set) => set(null)),
+    );
+    return sim;
+  }
   switch (p.id) {
-    case "drone":
-    case "car": {
-      const drone = p.id === "drone";
-      const spin = rotors(drone ? parts.props : parts.wheels, drone);
-      return clip(
-        drone ? "Parraklar aylanishi" : "G‘ildiraklar harakati",
+    case "drone": {
+      const sim = clip(
+        "MSP · USB",
         6,
-        (t) => spin(2 * Math.PI * (drone ? 7 : 2) * ease(t)),
+        (t) => {
+          parts.props.visible = parts.power.visible = false;
+          const roll = wave(t) * 15,
+            pitch = wave(t * 2) * 8;
+          rotate(Object.keys(parts), point(0, 0, 1), (roll * Math.PI) / 180);
+          rotate(Object.keys(parts), x, (pitch * Math.PI) / 180);
+          sim.readout =
+            "Roll " + roll.toFixed(1) + "° · Pitch " + pitch.toFixed(1) + "°";
+        },
+        () => {
+          parts.props.visible = parts.power.visible = true;
+        },
+      );
+      return sim;
+    }
+    case "car": {
+      const spin = rotors(parts.wheels);
+      const sim = clip(
+        "HC-SR04 · 25 cm",
+        6,
+        (t) => {
+          const cm = Math.round(45 - Math.min(t * 2, 1) * 20);
+          sim.readout = cm + " cm · " + (cm > 25 ? "ON" : "STOP");
+          spin(Math.min(t * 2, 1) * Math.PI * 2);
+        },
         () => spin(0),
       );
+      return sim;
     }
-    case "tank":
-      return clip("Kamera burilishi", 8, (t) =>
-        rotate(["camera"], y, wave(t) * 0.56, point(0, 0, 0.872)),
-      );
-    case "bot":
-      return clip("Robot salomi", 4, (t) => {
-        rotate(["sensor"], y, 0.42 * wave(t), point(0, 2.47, 0));
-        rotate(["sensor"], x, 0.19 * wave(2 * t), point(0, 2.47, 0));
+    case "tank": {
+      const sim = clip("Pi Camera · GPIO", 3, (t) => {
+        const sec = t * 3;
+        sim.readout =
+          sec < 2 ? "Pi Camera…" : sec < 2.5 ? "rasm.jpg · GPIO ↑" : "GPIO ↓";
+        const shift = Math.min(1, Math.max(0, (sec - 2) * 2));
+        for (const n of root.children) n.position.z += 0.45 * shift;
       });
+      return sim;
+    }
+    case "bot": {
+      const move = rotors(parts.motors, true);
+      return clip(
+        "Servo · 78° – 102°",
+        3,
+        (t) => move(t >= 0.9 ? 0 : (Math.PI / 15) * wave(t / 0.3)),
+        () => move(0),
+      );
+    }
     case "radar":
       return clip("Sensor skaneri", 5, (t) => {
         const a =
@@ -283,6 +353,7 @@ export function createMotion(p, g) {
         10,
         (t) => {
           panel.visible = true;
+          t = (Math.floor(t * 4) + 0.5) / 4;
           const temp = (24 + 2 * wave(t)).toFixed(1);
           if (temp === last) return;
           last = temp;

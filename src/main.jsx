@@ -54,9 +54,18 @@ import {
   Trophy,
 } from "lucide-react";
 const Academy = lazy(() => import("./Academy"));
-function Shortcuts() {
+import { Theme, Library, Assembly, Guide } from "./Workshop";
+import { labs } from "./workshops";
+import "./workshop.css";
+try {
+  document.documentElement.dataset.mode =
+    localStorage.getItem("lemase:mode") || "light";
+} catch {}
+function Shortcuts({ projects }) {
   return (
     <div className="academy-access">
+      <Library projects={projects} />
+      <Theme />
       {[
         ["lab", "Laboratoriya", FlaskConical],
         ...(assessmentsEnabled
@@ -228,8 +237,8 @@ function Hero({ store, index, setIndex }) {
         ["drone", "arm", "car"].indexOf(a.id) -
         ["drone", "arm", "car"].indexOf(b.id),
     );
-  if (!featured.length) return null;
-  const p = featured[index] || featured[0];
+  const p = featured[index] || featured[0] || store.projects[0];
+  if (!p) return null;
   return (
     <section className={"hero hero-" + index}>
       <div className="art">
@@ -246,16 +255,21 @@ function Hero({ store, index, setIndex }) {
       <div className="hero-info" key={p.id}>
         <span className="feature">
           <Flame size={15} fill="currentColor" />
-          Hafta loyihasi
+          Lemase · 3D ustaxona
         </span>
-        <h1>{p.title}</h1>
-        <p>{p.desc}</p>
+        <h1>O‘z qo‘lingiz bilan yarating</h1>
+        <p>
+          Arduino, ESP32 va Raspberry Pi loyihalarini 3D da yig‘ing. Simlarni
+          ulang, kodni sinang va STL detallarni chop eting.
+        </p>
         <div className="actions">
-          <button className="primary" onClick={() => store.open(p)}>
-            {store.progress[p.id] ? "Davom ettirish" : "Loyihani boshlash"}
+          <button className="primary" onClick={() => store.go("intro")}>
+            Kirish darslari
             <ArrowRight />
           </button>
-          <Save p={p} store={store} />
+          <button className="hero-try" onClick={() => store.open(p)}>
+            {p.title} ↗
+          </button>
         </div>
       </div>
       <button
@@ -348,6 +362,7 @@ function Catalog({
   index,
   setIndex,
 }) {
+  const [order, sort] = useState("path");
   const [filters, show] = useState(false);
   useEffect(() => {
     const f = (e) => {
@@ -408,10 +423,15 @@ function Catalog({
           p.parts.map((d) => d[1]).join(" "),
       ).includes(normalize(q)),
   );
+  if (order === "path")
+    data.sort((a, b) => a.level - b.level || a.time - b.time);
+  if (order === "time") data.sort((a, b) => a.time - b.time);
+  if (order === "name")
+    data.sort((a, b) => t(a.title).localeCompare(t(b.title), lang));
   const n = filter.level.length + filter.time.length;
   return (
     <>
-      {(home || page === "learn") && !q && <Shortcuts />}
+      {(home || page === "learn") && !q && <Shortcuts projects={projects} />}
       {home && !q && <Hero {...{ store, index, setIndex }} />}
       {home && !q && !!introductions.length && (
         <IntroList courses={introductions} store={store} />
@@ -427,6 +447,17 @@ function Catalog({
                   ? "Darslarim"
                   : "Saqlanganlar"}
           </h2>
+          <select
+            className="ordering"
+            aria-label="Saralash"
+            value={order}
+            onChange={(e) => sort(e.target.value)}
+          >
+            <option value="path">Osonidan boshlab</option>
+            <option value="time">Qisqa darslar</option>
+            <option value="name">A → Z</option>
+            <option value="admin">Muallif tartibi</option>
+          </select>
           <div className="filter-wrap">
             <button
               className={"filter-btn " + (n ? "selected" : "")}
@@ -470,7 +501,7 @@ function Catalog({
                 <div className="thumb" style={{ background: p.color }}>
                   <Level p={p} />
                   <Save p={p} store={store} />
-                  <img src={model(p)} alt="" className={p.id} />
+                  <img loading="lazy" src={model(p)} alt="" className={p.id} />
                   <PrintLink p={p} open={store.print} compact />
                 </div>
                 <div className="card-info">
@@ -714,6 +745,7 @@ function Lesson({ store, p, back, saveProgress }) {
                   </button>
                 ))}
               </div>
+              {hasModel(p) && <Assembly p={p} />}
               <PrintLink p={p} open={store.print} />
               {store.quiz && !p.id.startsWith("p-") && (
                 <a className="lesson-quiz" href={"#lab/" + p.id}>
@@ -832,19 +864,21 @@ function Lesson({ store, p, back, saveProgress }) {
                           <p>{check}</p>
                         </div>
                       </div>
-                      {last ? (
-                        <Practice p={p} />
-                      ) : (
-                        i === 0 &&
-                        (!p.id.startsWith("p-") || p.template) && (
-                          <details className="trial">
-                            <summary>
-                              Barcha qadamlar bajarilgach sinang
-                            </summary>
-                            <Practice p={p} />
-                          </details>
-                        )
-                      )}
+                      <Guide p={p} />
+                      {!labs[p.template || p.id] &&
+                        (last ? (
+                          <Practice p={p} />
+                        ) : (
+                          i === 0 &&
+                          (!p.id.startsWith("p-") || p.template) && (
+                            <details className="trial">
+                              <summary>
+                                Barcha qadamlar bajarilgach sinang
+                              </summary>
+                              <Practice p={p} />
+                            </details>
+                          )
+                        ))}
                     </>
                   )}
                   <div className="row step-buttons">
@@ -869,6 +903,15 @@ function Lesson({ store, p, back, saveProgress }) {
             {tab === 1 && (
               <>
                 <h3>Kerakli detallar</h3>
+                <Library
+                  projects={[
+                    p,
+                    ...(store.projects || []).filter((v) => v.id !== p.id),
+                  ]}
+                  initial={
+                    parts.find((a) => a[0] === focus)?.[1] || parts[0][1]
+                  }
+                />
                 <p>Qismni modelda ko‘rish uchun nomini tanlang.</p>
                 {parts.map(([k, n, num], idx) => (
                   <button
